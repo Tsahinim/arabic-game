@@ -312,7 +312,6 @@ details.more summary{cursor:pointer;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
-
 </head>
 <body>
 <div class="app" dir="rtl" lang="he">
@@ -330,25 +329,28 @@ details.more summary{cursor:pointer;font-weight:700}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ============ DATA: from the class sheet (Arabic, grade 7, test 17.11.2026) ============ */
+/* ============ DATA: from the class prep sheet (Arabic, grade 7, test 21.12.2026) ============ */
 const TOPICS = [
-  {id:'t1', name:'האותיות', sub:'דוד׳ ארז ואות יא'},
+  {id:'t1', name:'האותיות', sub:'6 שלא מתחברות + יא, מים, בא'},
   {id:'t2', name:'סימני הניקוד', sub:'פתחה, כסרה, דמה, סוכון'},
-  {id:'t3', name:'אלף והמזה', sub:'מתי האלף נשמעת'},
+  {id:'t3', name:'אלף המזה', sub:'מתי האלף נשמעת'},
   {id:'t4', name:'כינוי השייכות "שלי"', sub:'ביתי = دَارِي'},
-  {id:'t5', name:'יא – מילת פנייה', sub:'הו דאוד! = يَا دَاوُد'},
-  {id:'t6', name:'אוצר מילים', sub:'22 מילים ושמות'},
-  {id:'t7', name:'ספרות בערבית', sub:'0–10, כתיבה ותאריך'}
+  {id:'t5', name:'יא – מילת הפנייה', sub:'הו אבי! = يَا أَبِي'},
+  {id:'t6', name:'אוצר מילים: בית ומשפחה', sub:'יד, דירה, יום, דלת, אמא, אבא'},
+  {id:'t7', name:'אוצר מילים: שמות ועוד', sub:'שמות, תארים, תפקידים, פעלים'}
 ];
 const LETTERS = [
-  {ar:'ا', name:'אלף', snd:'א', nc:true},
   {ar:'د', name:'דאל', snd:'ד', nc:true},
+  {ar:'و', name:'ואו', snd:'w', nc:true},
   {ar:'ذ', name:"ד'אל", snd:'th כמו ב-the', nc:true},
+  {ar:'ا', name:'אלף', snd:'א', nc:true},
   {ar:'ر', name:'רא', snd:'ר', nc:true},
   {ar:'ز', name:'זאי', snd:'ז', nc:true},
-  {ar:'و', name:'ואו', snd:'w (ו)', nc:true},
-  {ar:'ي', name:'יא', snd:'י', nc:false}
+  {ar:'ي', name:'יא', snd:'י', nc:false, joined:'ييي'},
+  {ar:'م', name:'מים', snd:'מ', nc:false, joined:'ممم'},
+  {ar:'ب', name:'בא', snd:'ב', nc:false, joined:'ببب'}
 ];
+const NC = LETTERS.filter(l => l.nc), JOIN = LETTERS.filter(l => !l.nc);
 const VOWELS = [
   {mark:'َ', ar:'دَ', name:'פתחה', he:'פתח', read:'דַ', where:'קו קטן מעל האות'},
   {mark:'ِ', ar:'دِ', name:'כסרה', he:'חיריק', read:'דִ', where:'קו קטן מתחת לאות'},
@@ -358,83 +360,105 @@ const VOWELS = [
 const HAMZA = [
   {ar:'أَ', read:'אַ'}, {ar:'أُ', read:'אֻ'}, {ar:'أْ', read:'אְ'}, {ar:'إِ', read:'אִ'}
 ];
-/* he = meaning, tr = Hebrew transliteration, u = units for "build the word" */
+/* he = meaning, tr = Hebrew transliteration, top = topic, cat = group on the sheet,
+   g = same-meaning group (never offered as a wrong answer to each other), poss = has "שלי", u = tiles for "build the word" */
 const VOCAB = [
-  {ar:'دَار', he:'בית, דירה', tr:'דַאר', cat:'שמות עצם', u:['دَ','ا','ر']},
-  {ar:'دُرُوز', he:'דרוזים', tr:'דֻרוּז', cat:'שמות עצם', u:['دُ','رُ','و','ز']},
-  {ar:'يَد', he:'יד', tr:'יַד', cat:'שמות עצם', u:['يَ','د']},
-  {ar:'دُرْزِيّ', he:'דרוזי', tr:'דֻרְזִיּ', cat:'שמות עצם', u:['دُ','رْ','زِ','يّ']},
-  {ar:'وَزِير', he:'שר', tr:'וַזִיר', cat:'שמות עצם', u:['وَ','زِ','ي','ر']},
-  {ar:'وَرْد', he:'ורדים', tr:'וַרְד', cat:'מן הצומח', u:['وَ','رْ','د']},
-  {ar:'أَرْز', he:'ארזים', tr:'אַרְז', cat:'מן הצומח', u:['أَ','رْ','ز']},
-  {ar:'وِدَاد', he:'ודאד (שם של בת)', tr:'וִדַאד', cat:'שמות פרטיים', u:['وِ','دَ','ا','د']},
-  {ar:'دَاوُد', he:'דאוד (שם של בן)', tr:'דַאוּד', cat:'שמות פרטיים', u:['دَ','ا','وُ','د']},
-  {ar:'زِيَاد', he:'זיאד (שם של בן)', tr:'זִיַאד', cat:'שמות פרטיים', u:['زِ','يَ','ا','د']},
-  {ar:'أُورِي', he:'אורי (שם של בן)', tr:'אוּרִי', cat:'שמות פרטיים', u:['أُ','و','رِ','ي']},
-  {ar:'دُودُو', he:'דודו (שם של בן)', tr:'דוּדוּ', cat:'שמות פרטיים', u:['دُ','و','دُ','و']},
-  {ar:'يَزِيد', he:'יזיד (שם של בן)', tr:'יַזִיד', cat:'שמות פרטיים', u:['يَ','زِ','ي','د']},
-  {ar:'زَيْد', he:'זיד (שם של בן)', tr:'זַיְד', cat:'שמות פרטיים', u:['زَ','يْ','د']},
-  {ar:'زَارَ', he:'ביקר ב / את', tr:'זַארַ', cat:'פעלים', u:['زَ','ا','رَ']},
-  {ar:'أَرَادَ', he:'רצה', tr:'אַרַאדַ', cat:'פעלים', u:['أَ','رَ','ا','دَ']},
-  {ar:'وَ', he:'ו (וגם)', tr:'וַ', cat:'שונות', u:null},
-  {ar:'أَوْ', he:'או', tr:'אַוְ', cat:'שונות', u:['أَ','وْ']},
-  {ar:'إِذَا', he:'אם', tr:"אִד'ַא", cat:'שונות', u:['إِ','ذَ','ا']},
-  {ar:'يَا', he:'מילת פנייה', tr:'יַא', cat:'שונות', u:['يَ','ا']},
-  {ar:'رَادْيُو', he:'רדיו', tr:'רַאדְיוּ', cat:'שונות', u:['رَ','ا','دْ','يُ','و']},
-  {ar:'رَادَار', he:'רדאר', tr:'רַאדַאר', cat:'שונות', u:['رَ','ا','دَ','ا','ر']}
+  {ar:'يَد', he:'יד', tr:'יַד', top:'t6', cat:'מילים', u:['يَ','د']},
+  {ar:'يَدِي', he:'ידי (היד שלי)', tr:'יַדִי', top:'t6', cat:'מילים', poss:1, u:['يَ','دِ','ي']},
+  {ar:'دَار', he:'דירה, בית', tr:'דַאר', top:'t6', cat:'מילים', u:['دَ','ا','ر']},
+  {ar:'دَارِي', he:'ביתי (הבית שלי)', tr:'דַארִי', top:'t6', cat:'מילים', poss:1, u:['دَ','ا','رِ','ي']},
+  {ar:'يَوْم', he:'יום', tr:'יַוְם', top:'t6', cat:'מילים', u:['يَ','وْ','م']},
+  {ar:'وَرْد', he:'ורדים', tr:'וַרְד', top:'t6', cat:'מילים', u:['وَ','رْ','د']},
+  {ar:'أَرْز', he:'ארזים', tr:'אַרְז', top:'t6', cat:'מילים', u:['أَ','رْ','ز']},
+  {ar:'بَاب', he:'דלת', tr:'בַאב', top:'t6', cat:'מילים', u:['بَ','ا','ب']},
+  {ar:'أُمّ', he:'אם', tr:'אֻם', top:'t6', cat:'מילים', g:'mom', u:['أُ','مّ']},
+  {ar:'مَامَا', he:'אמא', tr:'מַאמַא', top:'t6', cat:'מילים', g:'mom', u:['مَ','ا','مَ','ا']},
+  {ar:'أُمِّي', he:'אימי (אמא שלי)', tr:'אֻמִּי', top:'t6', cat:'מילים', poss:1, u:['أُ','مِّ','ي']},
+  {ar:'أَب', he:'אב', tr:'אַב', top:'t6', cat:'מילים', g:'dad', u:['أَ','ب']},
+  {ar:'بَابَا', he:'אבא', tr:'בַאבַא', top:'t6', cat:'מילים', g:'dad', u:['بَ','ا','بَ','ا']},
+  {ar:'أَبِي', he:'אבי (אבא שלי)', tr:'אַבִי', top:'t6', cat:'מילים', poss:1, u:['أَ','بِ','ي']},
+  {ar:'أَبُو', he:'אבא של...', tr:'אַבוּ', top:'t6', cat:'מילים', u:['أَ','بُ','و']},
+  {ar:'دَاوُد', he:'דאוד (שם של בן)', tr:'דַאוּד', top:'t7', cat:'שמות של בנים', u:['دَ','ا','وُ','د']},
+  {ar:'رَامِي', he:'רמי (שם של בן)', tr:'רַאמִי', top:'t7', cat:'שמות של בנים', u:['رَ','ا','مِ','ي']},
+  {ar:'أُورِي', he:'אורי (שם של בן)', tr:'אוּרִי', top:'t7', cat:'שמות של בנים', u:['أُ','و','رِ','ي']},
+  {ar:'زِيَاد', he:'זיאד (שם של בן)', tr:'זִיַאד', top:'t7', cat:'שמות של בנים', u:['زِ','يَ','ا','د']},
+  {ar:'زَيْد', he:'זיד (שם של בן)', tr:'זַיְד', top:'t7', cat:'שמות של בנים', u:['زَ','يْ','د']},
+  {ar:'يَزِيد', he:'יזיד (שם של בן)', tr:'יַזִיד', top:'t7', cat:'שמות של בנים', u:['يَ','زِ','ي','د']},
+  {ar:'دُودُو', he:'דודו (שם של בן)', tr:'דוּדוּ', top:'t7', cat:'שמות של בנים', u:['دُ','و','دُ','و']},
+  {ar:'وِدَاد', he:'ודאד (שם של בת)', tr:'וִדַאד', top:'t7', cat:'שמות של בנות', u:['وِ','دَ','ا','د']},
+  {ar:'مَرْيَم', he:'מרים (שם של בת)', tr:'מַרְיַם', top:'t7', cat:'שמות של בנות', u:['مَ','رْ','يَ','م']},
+  {ar:'مُور', he:'מור (שם של בת)', tr:'מוּר', top:'t7', cat:'שמות של בנות', u:['مُ','و','ر']},
+  {ar:'رَبَاب', he:'רבאב (שם של בת)', tr:'רַבַאב', top:'t7', cat:'שמות של בנות', u:['رَ','بَ','ا','ب']},
+  {ar:'دُرْزِيّ', he:'דרוזי', tr:'דֻרְזִיּ', top:'t7', cat:'שמות תואר', u:['دُ','رْ','زِ','يّ']},
+  {ar:'دُرُوز', he:'דרוזים', tr:'דֻרוּז', top:'t7', cat:'שמות תואר', u:['دُ','رُ','و','ز']},
+  {ar:'أَدِيب', he:'אדיב', tr:'אַדִיב', top:'t7', cat:'שמות תואר', u:['أَ','دِ','ي','ب']},
+  {ar:'بَدَوِيّ', he:'בדואי', tr:'בַדַוִיּ', top:'t7', cat:'שמות תואר', u:['بَ','دَ','وِ','يّ']},
+  {ar:'مُدِير', he:'מנהל', tr:'מֻדִיר', top:'t7', cat:'תפקידים', u:['مُ','دِ','ي','ر']},
+  {ar:'وَزِير', he:'שר', tr:'וַזִיר', top:'t7', cat:'תפקידים', u:['وَ','زِ','ي','ر']},
+  {ar:'أَمِير', he:'נסיך (וגם השם אמיר)', tr:'אַמִיר', top:'t7', cat:'תפקידים', u:['أَ','مِ','ي','ر']},
+  {ar:'زَارَ', he:'ביקר את', tr:'זַארַ', top:'t7', cat:'פעלים', u:['زَ','ا','رَ']},
+  {ar:'أَرَادَ', he:'רצה את', tr:'אַרַאדַ', top:'t7', cat:'פעלים', u:['أَ','رَ','ا','دَ']},
+  {ar:'يُرِيدُ', he:'רוצה', tr:'יֻרִידֻ', top:'t7', cat:'פעלים', u:['يُ','رِ','ي','دُ']},
+  {ar:'مَا', he:'מה', tr:'מַא', top:'t7', cat:'שונות', g:'what', u:['مَ','ا']},
+  {ar:'مَاذَا', he:'מה', tr:"מַאד'ַא", top:'t7', cat:'שונות', g:'what', u:['مَ','ا','ذَ','ا']},
+  {ar:'أَمَامَ', he:'מול', tr:'אַמַאמַ', top:'t7', cat:'שונות', u:['أَ','مَ','ا','مَ']},
+  {ar:'وَ', he:'ו... (וגם)', tr:'וַ', top:'t7', cat:'שונות', u:null},
+  {ar:'أَوْ', he:'או', tr:'אַוְ', top:'t7', cat:'שונות', u:['أَ','وْ']},
+  {ar:'بِـ', he:'ב...', tr:'בִ', top:'t7', cat:'שונות', u:null}
 ];
-const POSS = [ /* "my ..." words for build + quiz */
-  {ar:'دَارِي', he:'ביתי (הבית שלי)', tr:'דַארִי', u:['دَ','ا','رِ','ي']},
-  {ar:'يَدِي', he:'ידי (היד שלי)', tr:'יַדִי', u:['يَ','دِ','ي']}
-];
-const AD = '٠١٢٣٤٥٦٧٨٩';
-const NUMS = [
-  {d:0, name:'צִפְר'}, {d:1, name:'וָאחַד'}, {d:2, name:'תְנֵין'}, {d:3, name:'תְלָאתֶה'},
-  {d:4, name:'אַרְבַּעַה'}, {d:5, name:'חַמְסֶה'}, {d:6, name:'סִתֶּה'}, {d:7, name:'סַבְּעַה'},
-  {d:8, name:'תְמָאנְיֶה'}, {d:9, name:'תִסְעַה'}, {d:10, name:'עַשְׂרַה'}
-];
-const toAr = n => String(n).split('').map(c => /\d/.test(c) ? AD[+c] : c).join('');
+const POSS = VOCAB.filter(v => v.poss);
+const T6 = VOCAB.filter(v => v.top==='t6'), T7 = VOCAB.filter(v => v.top==='t7');
+const NAMES = VOCAB.filter(v => /^שמות של/.test(v.cat));
+const VT = a => (VOCAB.find(v => v.ar===a) || {}).tr || heRead(a);
+/* n items with no two of the same meaning */
+function pickDistinct(list, n){
+  const out = [], g = new Set(), h = new Set();
+  for (const v of shuffle(list)) { if (out.length===n) break; if ((v.g && g.has(v.g)) || h.has(v.he)) continue; out.push(v); if (v.g) g.add(v.g); h.add(v.he); }
+  return out;
+}
+/* correct answer + 3 wrong ones that never mean the same thing */
+function vOpts(v, field, list){
+  const seen = new Set([v[field]]), pool = [];
+  for (const x of shuffle(list)) { if (pool.length===3) break; if (x===v || (v.g && x.g===v.g) || x.he===v.he || seen.has(x[field])) continue; seen.add(x[field]); pool.push(x[field]); }
+  return [v[field], ...pool];
+}
 /* Arabic -> Hebrew reading (תעתיק), the way the class sheet writes it */
-const HEB = {'ا':'א','أ':'א','إ':'א','ء':'א','د':'ד','ذ':"ד'",'ر':'ר','ز':'ז','و':'ו','ي':'י','ه':'ה','ل':'ל','ع':'ע','ب':'ב'};
+const HEB = {'ا':'א','أ':'א','إ':'א','ء':'א','د':'ד','ذ':"ד'",'ر':'ר','ز':'ז','و':'ו','ي':'י','م':'מ','ب':'ב'};
 const NIK = {'َ':'ַ','ِ':'ִ','ُ':'ֻ','ْ':'ְ','ّ':'ּ'};
 function heRead(s){
   const ch = [...s]; let out = '';
   for (let i=0;i<ch.length;i++){
     const c = ch[i];
-    if (AD.includes(c)) { out += AD.indexOf(c); continue; }
-    if (!HEB[c]) { if (!/[ً-ْ]/.test(c)) out += c; continue; }
+    if (!HEB[c]) { if (!/[ً-ْ]/.test(c) && c!=='ـ') out += c; continue; }
     let marks = ''; let j = i+1; while (j<ch.length && /[ً-ْ]/.test(ch[j])) { marks += ch[j]; j++; }
     const hasDamma = marks.includes('ُ');
     const nextPlainWaw = ch[j]==='و' && !/[ً-ْ]/.test(ch[j+1]||'');
     let nik = [...marks].map(m => NIK[m]||'').join('');
     const h = HEB[c];
+    if (c==='و' && hasDamma){ out += 'וּ'; i = j-1; continue; }
     if (hasDamma && nextPlainWaw){ out += h[0] + nik.replace('ֻ','') + h.slice(1) + 'וּ'; i = j; continue; }
     out += h[0] + nik + h.slice(1); i = j-1;
   }
-  return out;
+  return out.replace(/מ([ְ-ּ]*)(?=$|[\s/!?.,])/g, 'ם$1').replace(/םּ/g, 'ם');
 }
 
 /* ============ translations under every Arabic item ============ */
 const MEANING = {};
 function buildMeanings(){
-  LETTERS.forEach(l => MEANING[l.ar] = `האות ${l.name} (${l.snd})`);
+  LETTERS.forEach(l => { MEANING[l.ar] = `האות ${l.name} (${l.snd})`; if (l.joined) MEANING[l.joined] = `${l.name} מחוברת`; });
   VOWELS.forEach(v => MEANING[v.ar] = `ד עם ${v.name} = ${v.read}`);
   HAMZA.forEach(h => MEANING[h.ar] = `אלף עם המזה = ${h.read}`);
   VOCAB.forEach(v => MEANING[v.ar] = v.he);
-  POSS.forEach(v => MEANING[v.ar] = v.he);
-  NUMS.forEach(n => MEANING[toAr(n.d)] = `${n.d} (${n.name})`);
-  Object.assign(MEANING, {'أَهْلًا':'ברוכים הבאים','وَزِيرِي':'השר שלי','يَا دَاوُد':'הו דאוד! (פנייה)','يَا وَزِير':'הו שר! (פנייה)','ـِي':'שלי','ـَا':'סיומת לא נכונה','ـُو':'סיומת לא נכונה','ـْ':'סוכון','ء':'המזה','ييي':'יא מחוברת'});
+  Object.assign(MEANING, {'يَا أَبِي':'הו אבי! (פנייה)','يَا دَاوُد':'הו דאוד! (פנייה)','يَا وَزِير':'הו שר! (פנייה)','ـِي':'שלי','ـَا':'סיומת לא נכונה','ـُو':'סיומת לא נכונה','ـْ':'סוכון','ء':'המזה'});
 }
 function meaningOf(a){
   a = String(a).trim();
-  if (MEANING[a]) return MEANING[a];
-  if (/^[٠-٩]+$/.test(a)) return String(heRead(a));
-  return '';
+  return MEANING[a] || '';
 }
 /* caption: "תרגום: ..." plus how it is read */
 function cap(a){
   a = String(a);
-  const m = meaningOf(a); const r = /^[٠-٩/]+$/.test(a) ? '' : heRead(a).trim();
+  const m = meaningOf(a); const r = heRead(a).trim();
   if (m) return `<span class="cap"><b>תרגום:</b> ${esc(m)}${r && !m.includes(r) && [...a].length>2 ? ` · קוראים: ${r}` : ''}</span>`;
   return r ? `<span class="cap"><b>קוראים:</b> ${r}</span>` : '';
 }
@@ -447,9 +471,6 @@ const WHY_TEXT = {
   'לא מתחברות לאות שלפניהן':'להפך: לאות שלפניהן הן כן מתחברות. הן לא מתחברות לאות שבאה אחריהן.',
   'תמיד באות בסוף מילה':`הן יכולות להופיע בכל מקום במילה, למשל ${ARx('دَار')} – הד בהתחלה.`,
   'אין להן ניקוד':`יש להן ניקוד כמו לכל אות: ${ARx('دَ')}, ${ARx('رِ')}, ${ARx('زُ')}.`,
-  'את סימני הניקוד':'סימני הניקוד הם פתחה, כסרה, דמה וסוכון – לא "דוד׳ ארז".',
-  'את הספרות 1–6':'"דוד׳ ארז" הן אותיות: ד, ד׳, ו, א, ר, ז – לא ספרות.',
-  'את מילות הפנייה':`מילת הפנייה היא ${ARx('يَا')} – לא "דוד׳ ארז".`,
   'שקוראים את האות פעמיים':'סוכון לא מכפיל את האות. הוא אומר שאין תנועה אחריה.',
   'שהאות לא נשמעת':'עם סוכון האות כן נשמעת – רק בלי תנועה אחריה, כמו שווא נח.',
   'שצריך להוסיף א':'סוכון לא מוסיף אות. הוא עיגול קטן שאומר "בלי תנועה".',
@@ -459,29 +480,21 @@ const WHY_TEXT = {
   'קוראים אותה כמו א':'רק אלף עם המזה נשמעת כמו א. בלי המזה היא לא נשמעת.',
   'היא הופכת לוו':'אלף לא הופכת לוו. בלי המזה היא פשוט לא נשמעת.',
   'קוראים אותה פעמיים':'אלף בלי המזה לא נשמעת בכלל.',
-  'פעם אחת':`בשתי האלפים של ${ARx('رَادَار')} אין המזה, ולכן אף אחת מהן לא נשמעת.`,
-  'פעמיים':`בשתי האלפים של ${ARx('رَادَار')} אין המזה, ולכן אף אחת מהן לא נשמעת.`,
-  'שלוש פעמים':'ברַאדַאר יש רק שתי אלפים, ובלי המזה הן לא נשמעות.',
-  'לשאול שאלה':`${ARx('يَا')} לא שואלת – היא פונה אל מישהו: ${ARx('يَا دَاوُد')} = הו דאוד!`,
+  'לשאול שאלה':`${ARx('يَا')} לא שואלת – היא פונה אל מישהו: ${ARx('يَا أَبِي')} = הו אבי!`,
   'לומר "או"':`"או" בערבית זה ${ARx('أَوْ')}.`,
-  'לומר "אם"':`"אם" בערבית זה ${ARx('إِذَا')}.`,
+  'לומר "מה"':`"מה" בערבית זה ${ARx('مَا')} או ${ARx('مَاذَا')}.`,
   'בסוף המשפט':`${ARx('يَا')} פותחת את הפנייה – היא באה ראשונה, לפני השם.`,
   'אחרי השם':`${ARx('يَا')} באה לפני השם: ${ARx('يَا دَاوُد')}.`,
-  'בתוך השם':`${ARx('يَا')} היא מילה נפרדת, שבאה לפני השם.`,
-  'מימין לשמאל, כמו המילים':'המילים נכתבות מימין לשמאל, אבל מספרים כותבים משמאל לימין – כמו בעברית.',
-  'מלמעלה למטה':'מספרים כותבים משמאל לימין, כמו בעברית.',
-  'זה לא משנה':`זה משנה: ${ARx('٢٥')} זה 25, ו-${ARx('٥٢')} זה 52.`
+  'בתוך השם':`${ARx('يَا')} היא מילה נפרדת, שבאה לפני השם.`
 };
 function whyWrong(Q, ch){
   if (Q.why && Q.why[ch]) return Q.why[ch];
   if (WHY_TEXT[ch]) return WHY_TEXT[ch];
   if (/^או /.test(ch)) return `"או" בערבית זה ${ARx('أَوْ')} – כאן אין ${ARx('أَوْ')}.`;
-  if (/^אם /.test(ch)) return `"אם" בערבית זה ${ARx('إِذَا')} – כאן אין ${ARx('إِذَا')}.`;
+  if (/^מה /.test(ch)) return `"מה" בערבית זה ${ARx('مَا')} – כאן אין ${ARx('مَا')}.`;
   if (/^הו |^פנייה/.test(ch)) return `פנייה ("הו...!") פותחים ב-${ARx('يَا')} – כאן אין ${ARx('يَا')} בהתחלה.`;
-  if (/ שלי$/.test(ch)) return `"שלי" מסמנים בסיומת ${ARx('ـِي')} בסוף המילה – כאן אין אותה.`;
-  if (['שר','בית','יד'].includes(ch) && /ِي/.test(Q.q)) return `"${ch}" זו המילה בלי הסיומת. שימי לב ל-${ARx('ـِي')} בסוף – היא אומרת "שלי".`;
-  if (ch === 'השרים' && /ِي/.test(Q.q)) return `${ARx('ـِي')} בסוף המילה לא אומרת "רבים" – היא אומרת "שלי".`;
-  if (isAr(ch) && !Q.dateOpts){
+  if (/ שלי\)?$/.test(ch) && !/ שלי\)?$/.test(Q.correct)) return `"שלי" מסמנים בסיומת ${ARx('ـِي')} בסוף המילה – כאן אין אותה.`;
+  if (isAr(ch)){
     const m = meaningOf(ch);
     if (m) return `בחרת ${ARx(ch)} – זה ${esc(m)}.`;
     return `ב${ARx(ch)} הניקוד או האותיות לא נכונים (קוראים: ${heRead(ch)}).`;
@@ -494,23 +507,14 @@ function whyWrong(Q, ch){
   if ((x = VOWELS.find(v => v.read === ch))) return `${ch} נכתב ${ARx(x.ar)} – זו ${x.name}.`;
   if ((x = HAMZA.find(h => h.read === ch))) return `${ch} נכתב ${ARx(x.ar)}.`;
   if ((x = VOCAB.find(v => v.he === ch))) return `"${esc(ch)}" בערבית זה ${ARx(x.ar)} (${x.tr}).`;
-  if ((x = NUMS.find(n => n.name === ch))) return `${ch} = ${x.d} = ${ARx(toAr(x.d))}.`;
-  if (/^\d+$/.test(ch)) return `${ch} בערבית נכתב ${ARx(toAr(ch))}.`;
   return '';
 }
 function wrongHtml(Q, ch){
   const w = whyWrong(Q, ch);
-  const right = Q.dateOpts ? `<span class="ar ltr" dir="ltr">${Q.correct}</span>` : fmt(Q.correct);
-  return `<b>כמעט.</b>${w ? `<div class="why">${w}</div>` : ''}<div class="right"><b>התשובה הנכונה:</b> ${right}</div><div class="rule">${Q.explain}</div>`;
+  return `<b>כמעט.</b>${w ? `<div class="why">${w}</div>` : ''}<div class="right"><b>התשובה הנכונה:</b> ${fmt(Q.correct)}</div><div class="rule">${Q.explain}</div>`;
 }
 function buildWhy(item, got){
   const t = item.target;
-  if (item.kind === 'num'){
-    if (got.slice().reverse().join('') === t.join('')) return 'כתבת את הספרות בסדר הפוך. בערבית כותבים מספר משמאל לימין, כמו בעברית.';
-    if (got.length !== t.length) return `במספר יש ${t.length} ספרות, ובנית ${got.length}.`;
-    const i = got.findIndex((g,k) => g !== t[k]);
-    return `הספרה ה-${i+1} צריכה להיות ${ARx(t[i])} (${AD.indexOf(t[i])}), ושמת ${ARx(got[i])} (${AD.indexOf(got[i])}).`;
-  }
   if (got.length < t.length && t.slice(0, got.length).join('') === got.join('')) return `התחלת נכון, אבל חסרים עוד ${t.length - got.length} אריחים.`;
   const i = got.findIndex((g,k) => g !== t[k]);
   if (i < 0 || i >= t.length) return 'יש אריחים מיותרים בסוף המילה.';
@@ -538,11 +542,11 @@ const isAr = s => /[؀-ۿ]/.test(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = s => isAr(s) && !/[֐-׿]/.test(s) ? `<span class="ar">${esc(s)}</span>` : esc(s);
 /* mixed Hebrew text with Arabic chunks wrapped */
-const mix = s => esc(s).replace(/([؀-ۿ][؀-ۿً-ْ\s/٠-٩]*[؀-ۿً-ْ٠-٩]|[؀-ۿ])/g, m => `<span class="ar">${m}</span>`);
+const mix = s => esc(s).replace(/([؀-ۿ][؀-ۿً-ْ\s/]*[؀-ۿً-ْ]|[؀-ۿ])/g, m => `<span class="ar">${m}</span>`);
 const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
 /* ============ progress (per device) ============ */
-const KEY = 'arabic-z7-progress-v1';
+const KEY = 'arabic-z7-progress-v2-2112';
 let P = {}; try { P = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { P = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e) {} };
 const T = id => (P[id] = P[id] || {ok:0, no:0});
@@ -604,12 +608,12 @@ const VIEWS = ['home','memory','quiz','build','exam','station','bank','install']
 function show(v){ VIEWS.forEach(n => $('#v-'+n).hidden = n!==v); scrollTo({top:0}); if (v==='home') requestAnimationFrame(drawPath); }
 const topBar = (title, extra='', help='') => `<div class="top"><button class="back c3d" data-go="home">→ חזרה</button><div class="ttl">${title}</div>${extra}${help?`<button class="help c3d" data-help="${help}">? הוראות</button>`:''}</div>`;
 const HOWTO = {
-  memory:{title:'משחק הזיכרון', ic:'دَار', icCap:'בית', steps:[
+  memory:{title:'משחק הזיכרון', ic:'دَار', icCap:'דירה', steps:[
     'כל הקלפים הפוכים. לחצי על קלף אחד כדי להפוך אותו, ואחר כך על קלף שני.',
     'אם שני הקלפים שייכים זה לזה, למשל אות בערבית והשם שלה, הם נשארים פתוחים ונצבעים בירוק. מתחת לערבית מופיע התרגום.',
     'אם הם לא שייכים, הם מתהפכים בחזרה. נסי לזכור איפה היה כל קלף!',
     'מצאי את כל 6 הזוגות בכמה שפחות ניסיונות. פחות ניסיונות = יותר כוכבים.'],
-    learn:'יש 4 חפיסות: אותיות, ניקוד והמזה, מילים, ספרות. בוחרים חפיסה בכפתורים שמעל הקלפים.'},
+    learn:'יש 4 חפיסות: אותיות, ניקוד והמזה, בית ומשפחה, שמות ועוד. בוחרים חפיסה בכפתורים שמעל הקלפים.'},
   quiz:{title:'חידון מהיר', ic:'؟', icCap:'סימן שאלה', steps:[
     'בכל סיבוב יש 10 שאלות על חומר המבדק.',
     'קראי את השאלה ולחצי על התשובה הנכונה מתוך 4 תשובות.',
@@ -621,12 +625,12 @@ const HOWTO = {
     'לחצי על האריחים לפי הסדר כדי לבנות את המילה בערבית. מתחת לכל אריח כתוב איך קוראים אותו.',
     'זהירות: יש אריחים מטעים, עם ניקוד אחר או בלי המזה! טעית? לחצי "מחיקה".',
     'כשהמילה מוכנה, לחצי "בדיקה".'],
-    learn:'במצב "מספרים" בונים מספר מספרות ערביות. כותבים משמאל לימין, בדיוק כמו בעברית.'},
-  exam:{title:'מבחן דמה', ic:'١٠٠', icCap:'100', steps:[
-    'במבחן יש 15 שאלות על כל 7 הנושאים: שאלות בחירה, בניית מילים ובניית מספרים.',
+    learn:'המילים לקוחות מכל אוצר המילים של דף ההכנה, כולל המילים עם "שלי".'},
+  exam:{title:'מבחן דמה', ic:'★', icCap:'מבחן', steps:[
+    'במבחן יש 15 שאלות על כל 7 הנושאים: שאלות בחירה ובניית מילים.',
     'עונים כמו בחידון ובמשחק "בונים מילה".',
     'בסוף מקבלים ציון, ורואים כמה תשובות נכונות היו בכל נושא.',
-    'נושא שמסומן באדום כדאי לחזור עליו. התזכורת שלו נמצאת ב"מפת החומר" בדף הבית.'],
+    'נושא שמסומן באדום כדאי לחזור עליו. התזכורת שלו נמצאת בתחנה שלו במסע.'],
     learn:'אפשר לעשות מבחן חדש כמה פעמים שרוצים. בכל פעם השאלות אחרות.'}
 };
 const START = {};
@@ -642,29 +646,33 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 
 /* ============ HOME ============ */
 function daysLeft(){
-  const now = new Date(); const t = new Date(2026,10,17);
+  const now = new Date(); const t = new Date(2026,11,21);
   const d = Math.ceil((t - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
-  return d > 1 ? `עוד ${d} ימים למבדק` : d === 1 ? 'המבדק מחר! בהצלחה' : d === 0 ? 'המבדק היום – בהצלחה!' : 'המבדק היה ב-17.11';
+  return d > 1 ? `עוד ${d} ימים למבדק` : d === 1 ? 'המבדק מחר! בהצלחה' : d === 0 ? 'המבדק היום – בהצלחה!' : 'המבדק היה ב-21.12';
+}
+function vocabNotes(list){
+  const cats = [...new Set(list.map(v=>v.cat))];
+  return cats.map(c=>`<p><b>${c}:</b> ${list.filter(v=>v.cat===c).map(v=>`<span class="ar">${v.ar}</span> ${esc(v.he)}`).join(' · ')}</p>`).join('');
 }
 function notesFor(id){
-  if (id==='t1') return `<p>6 האותיות שאחריהן <b>מפסיקים את רצף הכתיבה</b> – לא מתחברות לאות שבאה אחריהן. סימן לזכור: <b>דוד׳ ארז</b>.</p>
-    <div class="tw"><table class="ntable"><tr><th>שם</th>${LETTERS.map(l=>`<td>${l.name}</td>`).join('')}</tr><tr><th>צורה</th>${LETTERS.map(l=>`<td class="ar">${l.ar}</td>`).join('')}</tr><tr><th>נשמעת</th>${LETTERS.map(l=>`<td>${l.snd}</td>`).join('')}</tr></table></div>
-    <p>האות <b>יא</b> כן מתחברת: <span class="ar">ييي</span>, ובסוף מילה: <span class="ar">ي</span>. וחשוב לזכור: כתב היד שונה מהדפוס.</p>`;
-  if (id==='t2') return `<div class="tw"><table class="ntable"><tr><th>תנועה</th><th>בעברית</th><th>צורה</th><th>דוגמה</th></tr>${VOWELS.map((v,i)=>`<tr><td>${v.name}</td><td>${v.he} ${v.read}</td><td class="ar">${v.ar}</td><td class="ar">${['دَاوُد','وِدَاد','دُرُوز','أَرْز'][i]}</td></tr>`).join('')}</table></div>`;
+  if (id==='t1') return `<p>6 האותיות שאחריהן <b>מפסיקים את רצף הכתיבה</b> – הן לא מתחברות לאות שבאה אחריהן.</p>
+    <div class="tw"><table class="ntable"><tr><th>שם</th>${NC.map(l=>`<td>${l.name}</td>`).join('')}</tr><tr><th>צורה</th>${NC.map(l=>`<td class="ar">${l.ar}</td>`).join('')}</tr><tr><th>נשמעת</th>${NC.map(l=>`<td>${l.snd}</td>`).join('')}</tr></table></div>
+    <p>ואלה אותיות ש<b>כן מתחברות</b> לאות שאחריהן:</p>
+    ${JOIN.map(l=>`<p><b>${l.name}</b> (נשמעת ${l.snd}): מחוברת <span class="ar">${l.joined}</span> · לבד <span class="ar">${l.ar}</span></p>`).join('')}`;
+  if (id==='t2') return `<div class="tw"><table class="ntable"><tr><th>תנועה</th><th>בעברית</th><th>צורה</th><th>דוגמה</th></tr>${VOWELS.map((v,i)=>`<tr><td>${v.name}</td><td>${v.he} ${v.read}</td><td class="ar">${v.ar}</td><td class="ar">${['دَاوُد','وِدَاد','دُرُوز','أَوْ'][i]}</td></tr>`).join('')}</table></div>`;
   if (id==='t3') return `<p>כשהאלף <b>נשמעת</b> (משמשת עיצור) מוסיפים לה <b>המזה</b> <span class="ar">ء</span>: <span class="ar">أَرْز</span> = אַרְז, <span class="ar">أَوْ</span> = אַוְ.</p>
-    <p>אלף <b>בלי המזה לא נשמעת</b> ומצטרפת לתנועה שלפניה: <span class="ar">دَار</span> = דַאר, <span class="ar">وِدَاد</span> = וִדַאד.</p>
+    <p>אלף <b>בלי המזה לא נשמעת</b> – אלף שקטה: <span class="ar">دَار</span> = דַאר, <span class="ar">وِدَاد</span> = וִדַאד.</p>
     <p>ההמזה נכתבת צמוד לתנועה: ${HAMZA.map(h=>`<span class="ar">${h.ar}</span> = ${h.read}`).join(' · ')} (עם כסרה – מתחת לאלף).</p>`;
-  if (id==='t4') return `<p>"שלי" = מוסיפים את הסיומת <span class="ar">ـِي</span>. <b>זכרי:</b> האות שלפני הסיומת מקבלת <b>כסרה</b>.</p><p><span class="ar">دَارِي</span> ביתי · <span class="ar">يَدِي</span> ידי</p>`;
-  if (id==='t5') return `<p><span class="ar">يَا</span> פותחת משפט שבו פונים אל מישהו: <span class="ar">يَا دَاوُد</span> ,<span class="ar">يَا وَزِير</span>.</p>`;
-  if (id==='t6') { const cats=[...new Set(VOCAB.map(v=>v.cat))]; return cats.map(c=>`<p><b>${c}:</b> ${VOCAB.filter(v=>v.cat===c).map(v=>`<span class="ar">${v.ar}</span> ${esc(v.he)}`).join(' · ')}</p>`).join(''); }
-  if (id==='t7') return `<div class="tw"><table class="ntable"><tr><th>ערבית</th>${NUMS.map(n=>`<td class="ar">${toAr(n.d)}</td>`).join('')}</tr><tr><th>עברית</th>${NUMS.map(n=>`<td>${n.d}</td>`).join('')}</tr><tr><th>שם</th>${NUMS.map(n=>`<td>${n.name}</td>`).join('')}</tr></table></div>
-    <p>הספרות נכתבות <b>משמאל לימין, כמו בעברית</b>: 25 = <span class="ar">٢٥</span>. התאריך נכתב <b>בסדר הפוך</b>: 18/9/2017 נכתב <span class="ar ltr" dir="ltr">٢٠١٧/٩/١٨</span> (קוראים מימין: יום, חודש, שנה).</p>`;
+  if (id==='t4') return `<p>"שלי" = מוסיפים את הסיומת <span class="ar">ـِي</span>. <b>זכרי:</b> לאות שלפני הסיומת מוסיפים <b>כסרה</b>.</p><p><span class="ar">دَارِي</span> ביתי · <span class="ar">أَبِي</span> אבי · <span class="ar">يَدِي</span> ידי</p>`;
+  if (id==='t5') return `<p><span class="ar">يَا</span> פותחת משפט שבו הדובר פונה אל דמות מסוימת: <span class="ar">يَا أَبِي</span> , <span class="ar">يَا دَاوُد</span> , <span class="ar">يَا وَزِير</span>.</p>`;
+  if (id==='t6') return vocabNotes(T6);
+  if (id==='t7') return vocabNotes(T7);
 }
 function renderHome(){
   const nb = bankList().length;
   $('#v-home').innerHTML = `
-    <div class="hero"><div class="hero-txt"><h1>ערבית במשחק</h1><p>מסע של 7 תחנות, 3 משחקים ומבחן דמה – כל החומר למבדק של כיתה ז׳.</p><div class="hrow"><span class="count">${daysLeft()}</span>${soundBtn()}</div></div><div class="big-wrap"><div class="big-ar">أَهْلًا</div><span class="cap"><b>תרגום:</b> ברוכים הבאים<br>(אַהְלַן)</span></div></div>
-    <div class="sec-h"><h2>התוכנית שלך עד המבדק</h2><small>17.11</small></div>
+    <div class="hero"><div class="hero-txt"><h1>ערבית במשחק</h1><p>מסע של 7 תחנות, 3 משחקים ומבחן דמה – כל החומר מדף ההכנה למבדק של כיתה ז׳.</p><div class="hrow"><span class="count">${daysLeft()}</span>${soundBtn()}</div></div><div class="big-wrap"><div class="big-ar">بَاب</div><span class="cap"><b>תרגום:</b> דלת<br>(בַאב)</span></div></div>
+    <div class="sec-h"><h2>התוכנית שלך עד המבדק</h2><small>21.12</small></div>
     ${planHtml()}
     <div class="sec-h"><h2>מסע המבדק</h2><small>${TOPICS.filter(t=>J()[t.id]).length} / 7 תחנות</small></div>
     <div class="panel">${pathHtml()}</div>
@@ -672,9 +680,9 @@ function renderHome(){
     <button class="bank-btn c3d" id="open-bank"><span>מתרגלים את מה שטעית בו<small>כל פריט יוצא אחרי 3 תשובות נכונות ברצף</small></span><span class="cnt">${nb}</span></button>
     <div class="sec-h"><h2>משחקים חופשיים</h2><small>על כל החומר</small></div>
     <div class="doors">
-      <button class="door d1" data-open="memory"><div class="ic w">دَار<span class="cap">בית</span></div><div class="dt"><b>משחק הזיכרון</b><span>אותיות, ניקוד, מילים וספרות. מוצאים זוגות.</span></div></button>
+      <button class="door d1" data-open="memory"><div class="ic w">دَار<span class="cap">דירה</span></div><div class="dt"><b>משחק הזיכרון</b><span>אותיות, ניקוד, מילים ושמות. מוצאים זוגות.</span></div></button>
       <button class="door d2" data-open="quiz"><div class="ic">؟<span class="cap">סימן שאלה</span></div><div class="dt"><b>חידון מהיר</b><span>שאלות על כל החוקים, עם הסבר אחרי כל תשובה.</span></div></button>
-      <button class="door d3" data-open="build"><div class="ic w">يَد<span class="cap">יד</span></div><div class="dt"><b>בונים מילה</b><span>כותבים מילים ומספרים מאותיות וניקוד.</span></div></button>
+      <button class="door d3" data-open="build"><div class="ic w">يَد<span class="cap">יד</span></div><div class="dt"><b>בונים מילה</b><span>כותבים מילים מאותיות וניקוד.</span></div></button>
     </div>
     <button class="exam-btn c3d" data-open="exam">מבחן דמה על כל החומר · 15 שאלות${P.examBest?` · שיא: ${P.examBest}`:''}</button>
     ${STANDALONE ? '' : `<button class="${INSTALL_EVT?'exam-btn c3d':'ghost'}" id="open-install">${INSTALL_EVT ? 'התקנת המשחק כאפליקציה ▶' : 'התקנה כאפליקציה בטלפון או במחשב'}</button>`}
@@ -695,8 +703,8 @@ function renderHome(){
 const MEM_SETS = {
   letters:{label:'אותיות', topics:['t1'], pairs:()=>pick(LETTERS,6).map(l=>[{t:l.ar,ar:1},{t:`${l.name}<br><small>${l.snd}</small>`}])},
   vowels:{label:'ניקוד והמזה', topics:['t2','t3'], pairs:()=>pick([...VOWELS.map(v=>[{t:v.ar,ar:1},{t:`${v.name}<br><small>${v.read}</small>`}]), ...HAMZA.map(h=>[{t:h.ar,ar:1},{t:`אלף עם המזה<br><small>${h.read}</small>`}])],6)},
-  words:{label:'מילים', topics:['t6'], pairs:()=>pick(VOCAB.filter(v=>v.ar!=='وَ'),6).map(v=>[{t:v.ar,ar:1,word:1},{t:esc(v.he)}])},
-  numbers:{label:'ספרות', topics:['t7'], pairs:()=>pick(NUMS,6).map(n=>[{t:toAr(n.d),ar:1},{t:`${n.d}<br><small>${n.name}</small>`}])}
+  words:{label:'בית ומשפחה', topics:['t6'], pairs:()=>pickDistinct(T6,6).map(v=>[{t:v.ar,ar:1,word:1},{t:esc(v.he)}])},
+  names:{label:'שמות ועוד', topics:['t7'], pairs:()=>pickDistinct(T7.filter(v=>v.u),6).map(v=>[{t:v.ar,ar:1,word:1},{t:esc(v.he)}])}
 };
 let memSet = 'letters', memGame = 0;
 function openMemory(){ showIntro('memory'); }
@@ -737,70 +745,74 @@ function finishMemory(moves){
 /* ============ QUESTION BANK ============ */
 /* each generator returns {topic, q, big?, opts:[correct,...wrong], explain} */
 const optsFrom = (correct, pool, n=3) => [correct, ...pick(pool.filter(x=>x!==correct), n)];
+const SOUND_ALEF = ['أَرْز','أَوْ','أَب','أُمّ','أَدِيب','أَبُو','أُورِي','أَبِي','أُمِّي','أَمِير'];
+const SILENT_ALEF = ['دَار','وِدَاد','بَاب','زِيَاد','دَاوُد','رَامِي','رَبَاب','زَارَ','مَا','مَامَا'];
+const BASE = {'دَارِي':'دَار','يَدِي':'يَد','أَبِي':'أَب','أُمِّي':'أُمّ'};
+const ofCat = c => T7.filter(v => v.cat === c);
 const GEN = {
   t1:[
     () => { const l=pick(LETTERS,1)[0]; return {q:'איזו אות זו?', big:l.ar, opts:optsFrom(l.name, LETTERS.map(x=>x.name)), explain:`זו <b>${l.name}</b>, ונשמעת כמו ${l.snd}.`}; },
     () => { const l=pick(LETTERS,1)[0]; return {q:`איך נראית האות ${l.name}?`, opts:optsFrom(l.ar, LETTERS.map(x=>x.ar)), explain:`${l.name} = <span class="ar">${l.ar}</span>.`}; },
     () => ({q:'איך נשמעת האות ذ (ד\'אל)?', big:'ذ', opts:['כמו th באנגלית (the)','כמו ד רגילה','כמו ז','כמו ט'], explain:'ד\'אל, עם נקודה מעל, נשמעת כמו th במילה the.'}),
-    () => ({q:'מה מיוחד ב-6 האותיות ا د ذ ر ز و?', opts:['לא מתחברות לאות שאחריהן','לא מתחברות לאות שלפניהן','תמיד באות בסוף מילה','אין להן ניקוד'], explain:'אחריהן מפסיקים את רצף הכתיבה. סימן לזכור: <b>דוד׳ ארז</b>.'}),
-    () => { const nc=LETTERS.filter(l=>l.nc); return {q:'איזו מהאותיות האלה כן מתחברת לאות שאחריה?', opts:['ي',...pick(nc.map(l=>l.ar),3)], explain:'<b>יא</b> מתחברת: <span class="ar">ييي</span>. כל השאר מאותיות "דוד׳ ארז".'}; },
-    () => ({q:'מה מזכיר הסימן "דוד׳ ארז"?', opts:['את 6 האותיות שלא מתחברות לאות שאחריהן','את סימני הניקוד','את הספרות 1–6','את מילות הפנייה'], explain:'ד, ד׳, ו, א, ר, ז – האותיות שאחריהן מפסיקים לחבר.'})
+    () => ({q:'מה מיוחד ב-6 האותיות د و ذ ا ر ز?', opts:['לא מתחברות לאות שאחריהן','לא מתחברות לאות שלפניהן','תמיד באות בסוף מילה','אין להן ניקוד'], explain:'אחריהן מפסיקים את רצף הכתיבה: הן לא מתחברות לאות שבאה אחריהן.'}),
+    () => { const j=pick(JOIN,1)[0]; return {q:'איזו מהאותיות האלה כן מתחברת לאות שאחריה?', opts:[j.ar, ...pick(NC.map(l=>l.ar),3)], explain:`<b>${j.name}</b> מתחברת: <span class="ar">${j.joined}</span>. שלוש האחרות הן מהאותיות שאחריהן מפסיקים את רצף הכתיבה.`}; },
+    () => { const n=pick(NC,1)[0]; return {q:'איזו מהאותיות האלה לא מתחברת לאות שאחריה?', opts:[n.ar, ...JOIN.map(l=>l.ar)], explain:`<b>${n.name}</b> (<span class="ar">${n.ar}</span>) לא מתחברת לאות שאחריה. יא, מים ובא כן מתחברות.`}; },
+    () => { const j=pick(JOIN,1)[0]; return {q:`איך נראית האות ${j.name} כשהיא מחוברת?`, opts:[j.joined, ...JOIN.filter(x=>x!==j).map(x=>x.joined), 'ددد'], why:{'ددد':'דאל לא מתחברת לאות שאחריה, ולכן היא נכתבת בנפרד. זו לא אחת מהאותיות המחוברות.'}, explain:`${j.name} מחוברת: <span class="ar">${j.joined}</span>. לבד: <span class="ar">${j.ar}</span>.`}; },
+    () => { const j=pick(JOIN,1)[0]; return {q:'איזו אות כתובה כאן מחוברת?', big:j.joined, opts:optsFrom(j.name, [...JOIN.map(x=>x.name), 'רא']), explain:`<span class="ar">${j.joined}</span> = ${j.name} מחוברת. לבד היא נכתבת <span class="ar">${j.ar}</span>.`}; }
   ],
   t2:[
     () => { const v=pick(VOWELS,1)[0]; return {q:'איזה סימן ניקוד יש כאן?', big:v.ar, opts:optsFrom(v.name, VOWELS.map(x=>x.name)), explain:`זו <b>${v.name}</b> (${v.where}). מקבילה ל${v.he}: ${v.read}.`}; },
     () => { const v=pick(VOWELS,1)[0]; return {q:`${v.name} מקבילה בעברית ל...`, opts:optsFrom(v.he, VOWELS.map(x=>x.he)), explain:`${v.name} = ${v.he}, למשל <span class="ar">${v.ar}</span> = ${v.read}.`}; },
     () => { const v=pick(VOWELS,1)[0]; return {q:'איך קוראים?', big:v.ar, opts:optsFrom(v.read, VOWELS.map(x=>x.read)), explain:`<span class="ar">${v.ar}</span> עם ${v.name} = ${v.read}.`}; },
     () => { const v=pick(VOWELS,1)[0]; return {q:`איך נראית ה${v.name}?`, opts:optsFrom(v.where, VOWELS.map(x=>x.where)), explain:`${v.name}: ${v.where} – <span class="ar">${v.ar}</span>.`}; },
-    () => ({q:'מה אומר הסוכון ( ـْ )?', opts:['שאין תנועה אחרי האות, כמו שווא','שקוראים את האות פעמיים','שהאות לא נשמעת','שצריך להוסיף א'], explain:'סוכון = שווא: <span class="ar">أَرْز</span> אַרְז – הר בלי תנועה.'})
+    () => ({q:'מה אומר הסוכון ( ـْ )?', opts:['שאין תנועה אחרי האות, כמו שווא','שקוראים את האות פעמיים','שהאות לא נשמעת','שצריך להוסיף א'], explain:'סוכון = שווא: <span class="ar">أَوْ</span> אַוְ – הו בלי תנועה.'})
   ],
   t3:[
     () => ({q:'מתי כותבים המזה ( ء ) על האלף?', opts:['כשהאלף נשמעת, כעיצור','כשהאלף לא נשמעת','תמיד בסוף מילה','רק בשמות פרטיים'], explain:'אלף שנשמעת מקבלת המזה: <span class="ar">أَرْز</span>. אלף בלי המזה לא נשמעת.'}),
-    () => ({q:'באיזו מילה האלף לא נשמעת?', opts:['دَار','أَرْز','أَوْ','إِذَا'], explain:'ב<span class="ar">دَار</span> (דַאר) האלף בלי המזה. היא לא נשמעת ומצטרפת לפתחה שלפניה.'}),
-    () => ({q:'באיזו מילה האלף נשמעת?', opts:['أَوْ','دَار','وِدَاد','زِيَاد'], explain:'ב<span class="ar">أَوْ</span> (אַוְ) יש המזה, ולכן האלף נשמעת.'}),
+    () => { const w=pick(SILENT_ALEF,1)[0]; return {q:'באיזו מילה האלף לא נשמעת?', opts:[w, ...pick(SOUND_ALEF,3)], explain:`ב<span class="ar">${w}</span> (${VT(w)}) האלף בלי המזה – אלף שקטה. בשאר המילים יש המזה, ולכן שם האלף נשמעת.`}; },
+    () => { const w=pick(SOUND_ALEF,1)[0]; return {q:'באיזו מילה האלף נשמעת?', opts:[w, ...pick(SILENT_ALEF,3)], explain:`ב<span class="ar">${w}</span> (${VT(w)}) יש המזה, ולכן האלף נשמעת.`}; },
     () => { const h=pick(HAMZA,1)[0]; return {q:'איך קוראים?', big:h.ar, opts:optsFrom(h.read, HAMZA.map(x=>x.read)), explain:`<span class="ar">${h.ar}</span> = ${h.read}. ההמזה צמודה לתנועה.`}; },
-    () => ({q:'באיזו מילה ההמזה כתובה מתחת לאלף?', opts:['إِذَا','أَرْز','أَوْ','أُورِي'], explain:'עם כסרה ההמזה יורדת מתחת לאלף: <span class="ar">إِ</span> = אִ.'}),
-    () => ({q:'מה קורה לאלף בלי המזה?', opts:['היא לא נשמעת ומצטרפת לתנועה שלפניה','קוראים אותה כמו א','היא הופכת לוו','קוראים אותה פעמיים'], explain:'<span class="ar">وِدَاد</span> = וִדַאד: האלף רק מאריכה את הפתחה.'}),
-    () => ({q:'באיזו מילה יש המזה?', opts:['أَرَادَ','دَار','رَادْيُو','زِيَاد'], explain:'<span class="ar">أَرَادَ</span> (אַרַאדַ, רצה) מתחילה באלף שנשמעת, ולכן יש לה המזה.'}),
-    () => ({q:'כמה פעמים שומעים א ב-رَادَار (רדאר)?', opts:['אף פעם – שתי האלפים לא נשמעות','פעם אחת','פעמיים','שלוש פעמים'], explain:'בלי המזה האלף לא נשמעת: רַאדַאר. היא רק מאריכה את הפתחה.'}),
-    () => ({q:'איך כותבים נכון "אַרְז" (ארזים)?', opts:['أَرْز','ارْز','إِرْز','أُرْز'], why:{'ارْز':'בלי המזה האלף לא נשמעת – אבל באַרְז שומעים א, אז חייבים המזה.','إِرْز':'זו המזה מתחת לאלף עם כסרה = אִ. כאן צריך אַ – פתחה, וההמזה למעלה.','أُرْز':'כאן יש דמה = אֻ. כאן צריך אַ – פתחה.'}, explain:'האלף נשמעת, אז יש המזה, ועם פתחה: <span class="ar">أَ</span>.'})
+    () => ({q:'איך כותבים אִ – אלף עם המזה וכסרה?', opts:['إِ','أَ','أُ','أْ'], explain:'עם כסרה ההמזה נכתבת מתחת לאלף: <span class="ar">إِ</span> = אִ.'}),
+    () => ({q:'מה קורה לאלף בלי המזה?', opts:['היא לא נשמעת – אלף שקטה','קוראים אותה כמו א','היא הופכת לוו','קוראים אותה פעמיים'], explain:'<span class="ar">وِدَاد</span> = וִדַאד: האלף לא נשמעת.'}),
+    () => ({q:'איך כותבים נכון "אַרְז" (ארזים)?', opts:['أَرْز','ارْز','إِرْز','أُرْز'], why:{'ارْز':'בלי המזה האלף לא נשמעת – אבל באַרְז שומעים א, אז חייבים המזה.','إِرْز':'זו המזה מתחת לאלף עם כסרה = אִ. כאן צריך אַ – פתחה, וההמזה למעלה.','أُرْز':'כאן יש דמה = אֻ. כאן צריך אַ – פתחה.'}, explain:'האלף נשמעת, אז יש המזה, ועם פתחה: <span class="ar">أَ</span>.'}),
+    () => ({q:'איך כותבים נכון "אַב" (אב)?', opts:['أَب','اب','إِب','أُب'], why:{'اب':'בלי המזה האלף לא נשמעת – אבל באַב שומעים א, אז חייבים המזה.','إِب':'זו המזה מתחת לאלף עם כסרה = אִ. כאן צריך אַ – פתחה.','أُب':'כאן יש דמה = אֻ. כאן צריך אַ – פתחה.'}, explain:'האלף נשמעת, אז יש המזה, ועם פתחה: <span class="ar">أَب</span>.'})
   ],
   t4:[
-    () => ({q:'איך אומרים "ביתי" (הבית שלי)?', opts:['دَارِي','دَارَي','دَارُي','دَار'], why:{'دَارَي':'שמת פתחה על הר. לפני הסיומת ـِي באה תמיד כסרה.','دَارُي':'שמת דמה על הר. לפני הסיומת ـِي באה תמיד כסרה.','دَار':'זו רק המילה "בית", בלי הסיומת של "שלי".'}, explain:'מוסיפים <span class="ar">ـِي</span>, והאות שלפני מקבלת כסרה: <span class="ar">دَارِي</span>.'}),
+    () => ({q:'איך אומרים "ביתי" (הבית שלי)?', opts:['دَارِي','دَارَي','دَارُي','دَار'], why:{'دَارَي':'שמת פתחה על הר. לפני הסיומת ـِي באה תמיד כסרה.','دَارُي':'שמת דמה על הר. לפני הסיומת ـِي באה תמיד כסרה.','دَار':'זו רק המילה "דירה", בלי הסיומת של "שלי".'}, explain:'מוסיפים <span class="ar">ـِي</span>, והאות שלפניה מקבלת כסרה: <span class="ar">دَارِي</span>.'}),
     () => ({q:'איך אומרים "ידי" (היד שלי)?', opts:['يَدِي','يَدَي','يَدُي','يَد'], why:{'يَدَي':'שמת פתחה על הד. לפני הסיומת ـِي באה תמיד כסרה.','يَدُي':'שמת דמה על הד. לפני הסיומת ـِي באה תמיד כסרה.','يَد':'זו רק המילה "יד", בלי הסיומת של "שלי".'}, explain:'<span class="ar">يَد</span> + <span class="ar">ـِي</span> = <span class="ar">يَدِي</span>.'}),
-    () => ({q:'כשמוסיפים "שלי", איזו תנועה מקבלת האות שלפני הסיומת?', opts:['כסרה','פתחה','דמה','סוכון'], explain:'תמיד <b>כסרה</b>: <span class="ar">دَارِي</span>, <span class="ar">يَدِي</span>.'}),
-    () => ({q:'מה פירוש: وَزِيرِي', opts:['השר שלי','שר','השרים','הו שר!'], explain:'<span class="ar">وَزِير</span> = שר, ועם <span class="ar">ـِي</span> = השר שלי.'}),
+    () => ({q:'איך אומרים "אבי" (אבא שלי)?', opts:['أَبِي','أَبَي','أَبُو','أَب'], why:{'أَبَي':'שמת פתחה על הב. לפני הסיומת ـِي באה תמיד כסרה.','أَبُو':'أَبُو זה "אבא של...", לא "אבי".','أَب':'זו רק המילה "אב", בלי הסיומת של "שלי".'}, explain:'<span class="ar">أَب</span> + <span class="ar">ـِي</span> = <span class="ar">أَبِي</span>.'}),
+    () => ({q:'איך אומרים "אימי" (אמא שלי)?', opts:['أُمِّي','أُمَّي','أُمُّي','أُمّ'], why:{'أُمَّي':'שמת פתחה על המ. לפני הסיומת ـِي באה תמיד כסרה.','أُمُّي':'שמת דמה על המ. לפני הסיומת ـِي באה תמיד כסרה.','أُمّ':'זו רק המילה "אם", בלי הסיומת של "שלי".'}, explain:'<span class="ar">أُمّ</span> + <span class="ar">ـِي</span> = <span class="ar">أُمِّي</span>.'}),
+    () => ({q:'כשמוסיפים "שלי", איזו תנועה מקבלת האות שלפני הסיומת?', opts:['כסרה','פתחה','דמה','סוכון'], explain:'תמיד <b>כסרה</b>: <span class="ar">دَارِي</span>, <span class="ar">أَبِي</span>, <span class="ar">يَدِي</span>.'}),
     () => ({q:'מה הסיומת של "שלי"?', opts:['ـِي','ـَا','ـُو','ـْ'], explain:'"שלי" = כסרה ואחריה יא: <span class="ar">ـِي</span>.'}),
-    () => ({q:'איך אומרים "השר שלי"?', opts:['وَزِيرِي','وَزِيرَي','وَزِيرُي','وَزِير'], explain:'<span class="ar">وَزِير</span> + <span class="ar">ـِي</span>, והר מקבלת כסרה: <span class="ar">وَزِيرِي</span>.'}),
-    () => ({q:'מה פירוש: دَارِي', opts:['ביתי (הבית שלי)','בית','הו בית!','או בית'], explain:'<span class="ar">دَار</span> = בית, ועם <span class="ar">ـِي</span> = ביתי.'}),
-    () => ({q:'מה פירוש: يَدِي', opts:['ידי (היד שלי)','יד','הו יד!','או יד'], explain:'<span class="ar">يَد</span> = יד, ועם <span class="ar">ـِي</span> = ידי.'}),
-    () => ({q:'באיזו מילה יש את הסיומת "שלי"?', opts:['يَدِي','يَد','يَزِيد','وَزِير'], explain:'<span class="ar">يَدِي</span> = ידי. ב<span class="ar">يَزِيد</span> (יזיד) ה-י היא חלק מהשם, לא "שלי".'}),
+    () => { const p=pick(POSS,1)[0], b=VOCAB.find(v=>v.ar===BASE[p.ar]); return {q:`מה פירוש: ${p.ar}`, opts:optsFrom(p.he, [b.he, ...POSS.map(x=>x.he)]), explain:`<span class="ar">${b.ar}</span> = ${esc(b.he)}, ועם <span class="ar">ـِي</span> = ${esc(p.he)}.`}; },
+    () => { const p=pick(POSS,1)[0]; return {q:'באיזו מילה יש את הסיומת "שלי"?', opts:[p.ar, ...pick(['يَد','دَار','أَب','أُمّ','يَزِيد','وَزِير','أَبُو'],3)], explain:`<span class="ar">${p.ar}</span> = ${esc(p.he)} – בסוף יש <span class="ar">ـِي</span>.`}; },
+    () => ({q:'מה פירוש: أَبُو', opts:['אבא של...','אבי (אבא שלי)','אב','אמא'], why:{'אבי (אבא שלי)':'"אבי" זה أَبِي – עם הסיומת ـِي. أَبُو מסתיימת בו.'}, explain:'<span class="ar">أَبُو</span> = אבא של... ו-<span class="ar">أَبِي</span> = אבי (עם הסיומת <span class="ar">ـِي</span>).'}),
     () => ({q:'איזו מילה כתובה נכון: "ביתי"?', opts:['دَارِي','دَارْي','دِارِي','دَرِي'], why:{'دَارْي':'על הר יש כאן סוכון. לפני הסיומת ـِي צריך כסרה.','دِارِي':'על הד יש כאן כסרה (דִ). צריך פתחה – דַ.','دَرِي':'חסרה האלף אחרי הד – בלעדיה זה לא דַאר.'}, explain:'דַ + א + רִ + י: <span class="ar">دَارِي</span>. הכסרה על הר, לפני הסיומת.'})
   ],
   t5:[
-    () => ({q:'למה משמשת המילה يَا?', opts:['לפנות אל מישהו','לשאול שאלה','לומר "או"','לומר "אם"'], explain:'<span class="ar">يَا</span> פותחת משפט שבו פונים אל דמות: <span class="ar">يَا دَاوُد</span>.'}),
-    () => ({q:'איך פונים אל דאוד?', opts:['يَا دَاوُد','أَوْ دَاوُد','وَ دَاوُد','إِذَا دَاوُد'], explain:'פנייה פותחים ב<span class="ar">يَا</span>.'}),
-    () => ({q:'מה פירוש: يَا وَزِير', opts:['פנייה אל השר ("הו שר!")','השר שלי','או שר','אם השר'], explain:'<span class="ar">يَا</span> = מילת פנייה, <span class="ar">وَزِير</span> = שר.'}),
-    () => { const n = pick(VOCAB.filter(v=>v.cat==='שמות פרטיים'),1)[0], nm = n.he.split(' (')[0];
-      return {q:`איך פונים אל ${nm}?`, opts:[`يَا ${n.ar}`, `أَوْ ${n.ar}`, `إِذَا ${n.ar}`, `وَ ${n.ar}`], explain:`פנייה פותחים ב<span class="ar">يَا</span>: <span class="ar">يَا ${n.ar}</span> = הו ${nm}!`}; },
-    () => { const n = pick(VOCAB.filter(v=>v.cat==='שמות פרטיים'),1)[0], nm = n.he.split(' (')[0];
-      return {q:`מה פירוש: يَا ${n.ar}`, opts:[`פנייה אל ${nm} ("הו ${nm}!")`, `${nm} שלי`, `או ${nm}`, `אם ${nm}`], explain:`<span class="ar">يَا</span> = מילת פנייה. <span class="ar">أَوْ</span> = או, <span class="ar">إِذَا</span> = אם.`}; },
+    () => ({q:'למה משמשת המילה يَا?', opts:['לפנות אל מישהו','לשאול שאלה','לומר "או"','לומר "מה"'], explain:'<span class="ar">يَا</span> פותחת משפט שבו הדובר פונה אל דמות מסוימת: <span class="ar">يَا أَبِي</span>.'}),
+    () => ({q:'איך פונים אל אבי?', opts:['يَا أَبِي','أَوْ أَبِي','وَ أَبِي','مَا أَبِي'], explain:'פנייה פותחים ב<span class="ar">يَا</span>: <span class="ar">يَا أَبِي</span> = הו אבי!'}),
+    () => ({q:'מה פירוש: يَا وَزِير', opts:['פנייה אל השר ("הו שר!")','השר שלי','או שר','מה שר?'], explain:'<span class="ar">يَا</span> = מילת פנייה, <span class="ar">وَزِير</span> = שר.'}),
+    () => { const n = pick(NAMES,1)[0], nm = n.he.split(' (')[0];
+      return {q:`איך פונים אל ${nm}?`, opts:[`يَا ${n.ar}`, `أَوْ ${n.ar}`, `مَا ${n.ar}`, `وَ ${n.ar}`], explain:`פנייה פותחים ב<span class="ar">يَا</span>: <span class="ar">يَا ${n.ar}</span> = הו ${nm}!`}; },
+    () => { const n = pick(NAMES,1)[0], nm = n.he.split(' (')[0];
+      return {q:`מה פירוש: يَا ${n.ar}`, opts:[`פנייה אל ${nm} ("הו ${nm}!")`, `${nm} שלי`, `או ${nm}`, `מה ${nm}?`], explain:`<span class="ar">يَا</span> = מילת פנייה. <span class="ar">أَوْ</span> = או, <span class="ar">مَا</span> = מה.`}; },
     () => ({q:'איפה באה המילה يَا במשפט פנייה?', opts:['בהתחלה, לפני השם','בסוף המשפט','אחרי השם','בתוך השם'], explain:'<span class="ar">يَا</span> פותחת את הפנייה: <span class="ar">يَا دَاوُد</span>.'}),
-    () => ({q:'איזו מילה היא מילת פנייה?', opts:['يَا','أَوْ','إِذَا','وَ'], explain:'<span class="ar">يَا</span> = מילת פנייה. <span class="ar">أَوْ</span> = או, <span class="ar">إِذَا</span> = אם, <span class="ar">وَ</span> = ו.'})
+    () => ({q:'איזו מילה היא מילת פנייה?', opts:['يَا','أَوْ','مَا','وَ'], explain:'<span class="ar">يَا</span> = מילת פנייה. <span class="ar">أَوْ</span> = או, <span class="ar">مَا</span> = מה, <span class="ar">وَ</span> = ו.'})
   ],
   t6:[
-    () => { const v=pick(VOCAB,1)[0]; return {q:'מה פירוש המילה?', big:v.ar, opts:optsFrom(v.he, VOCAB.map(x=>x.he)), explain:`<span class="ar">${v.ar}</span> (${v.tr}) = ${esc(v.he)}.`}; },
-    () => { const v=pick(VOCAB.filter(x=>x.ar!=='وَ'),1)[0]; return {q:`איך אומרים בערבית: "${v.he}"?`, opts:optsFrom(v.ar, VOCAB.map(x=>x.ar)), explain:`${esc(v.he)} = <span class="ar">${v.ar}</span> (${v.tr}).`}; },
-    () => ({q:'איזו מילה היא פועל?', opts:[pick(['زَارَ','أَرَادَ'],1)[0], ...pick(['دَار','وَرْد','يَد','وَزِير','رَادْيُو'],3)], explain:'הפעלים ברשימה: <span class="ar">زَارَ</span> ביקר, <span class="ar">أَرَادَ</span> רצה.'}),
-    () => ({q:'איזו מילה היא מן הצומח?', opts:[pick(['وَرْد','أَرْز'],1)[0], ...pick(['دَار','يَد','وَزِير','زَارَ'],3)], explain:'מן הצומח: <span class="ar">وَرْد</span> ורדים, <span class="ar">أَرْز</span> ארזים.'})
+    () => { const v=pick(T6,1)[0]; return {q:'מה פירוש המילה?', big:v.ar, opts:vOpts(v,'he',T6), explain:`<span class="ar">${v.ar}</span> (${v.tr}) = ${esc(v.he)}.`}; },
+    () => { const v=pick(T6,1)[0]; return {q:`איך אומרים בערבית: "${v.he}"?`, opts:vOpts(v,'ar',T6), explain:`${esc(v.he)} = <span class="ar">${v.ar}</span> (${v.tr}).`}; },
+    () => ({q:'איך אומרים "אמא" בערבית?', opts:[pick(['أُمّ','مَامَا'],1)[0], 'بَابَا', 'أَب', 'بَاب'], explain:'אם / אמא = <span class="ar">أُمّ</span> / <span class="ar">مَامَا</span>. אב / אבא = <span class="ar">أَب</span> / <span class="ar">بَابَا</span>.'}),
+    () => ({q:'איך אומרים "אבא" בערבית?', opts:[pick(['أَب','بَابَا'],1)[0], 'مَامَا', 'أُمّ', 'بَاب'], why:{'بَاب':'בַאב (בָּאב) = דלת. אבא זה בַאבַא – <span class="ar">بَابَا</span>.'}, explain:'אב / אבא = <span class="ar">أَب</span> / <span class="ar">بَابَا</span>. שימי לב: <span class="ar">بَاب</span> = דלת.'})
   ],
   t7:[
-    () => { const n=pick(NUMS,1)[0]; return {q:'איזה מספר זה?', big:toAr(n.d), opts:optsFrom(String(n.d), NUMS.map(x=>String(x.d))), explain:`<span class="ar">${toAr(n.d)}</span> = ${n.d}, ושמו ${n.name}.`}; },
-    () => { const n=pick(NUMS,1)[0]; return {q:'איך קוראים למספר הזה בערבית?', big:toAr(n.d), opts:optsFrom(n.name, NUMS.map(x=>x.name)), explain:`<span class="ar">${toAr(n.d)}</span> = ${n.name}.`}; },
-    () => { const n=pick(NUMS,1)[0]; return {q:`איך כותבים ${n.d} בספרות ערביות?`, he:true, opts:optsFrom(toAr(n.d), NUMS.map(x=>toAr(x.d))), explain:`${n.d} = <span class="ar">${toAr(n.d)}</span> (${n.name}).`}; },
-    () => { let a=rnd(8)+1, b=rnd(9); if(a===b) b=(b+1)%10; const n=a*10+b, rev=b*10+a; return {q:`איך כותבים ${n} בספרות ערביות?`, why:{[toAr(rev)]:'הפכת את סדר הספרות. בערבית כותבים מספר משמאל לימין, בדיוק כמו בעברית.'}, opts:[n, ...[...new Set([rev, n+1, n-1, n+10, n-10])].filter(x=>x>=0 && x!==n).slice(0,3)].map(toAr), explain:`הספרות נכתבות <b>משמאל לימין, כמו בעברית</b>: ${n} = <span class="ar">${toAr(n)}</span>.`}; },
-    () => ({q:'איך אומרים אפס בערבית?', opts:['צִפְר','וָאחַד','עַשְׂרַה','תִסְעַה'], explain:'אפס = <b>צִפְר</b>, וכותבים אותו כנקודה: <span class="ar">٠</span>.'}),
-    () => ({q:'לאיזה כיוון כותבים מספר בערבית (למשל 25)?', opts:['משמאל לימין, כמו בעברית','מימין לשמאל, כמו המילים','מלמעלה למטה','זה לא משנה'], explain:'25 = <span class="ar">٢٥</span> – בדיוק כמו בעברית.'}),
-    () => ({q:'איך נכתב בערבית התאריך 18/9/2017?', dateOpts:true, opts:['٢٠١٧/٩/١٨','٧١٠٢/٩/٨١','٨١/٩/٧١٠٢','18/9/2017'], why:{'٧١٠٢/٩/٨١':'כאן הפכת גם את הספרות בתוך כל מספר. הספרות נשארות משמאל לימין – הופכים רק את הסדר של יום, חודש ושנה.','٨١/٩/٧١٠٢':'כאן הספרות בתוך כל מספר הפוכות (٨١ במקום ١٨), והסדר לא הפוך.','18/9/2017':'אלה ספרות רגילות. בערבית כותבים בספרות ערביות.'}, explain:'התאריך נכתב <b>בסדר הפוך</b>: קוראים מימין – יום, חודש, שנה. בתוך כל מספר הספרות נשארות משמאל לימין.'})
+    () => { const v=pick(T7,1)[0]; return {q:'מה פירוש המילה?', big:v.ar, opts:vOpts(v,'he',T7), explain:`<span class="ar">${v.ar}</span> (${v.tr}) = ${esc(v.he)}.`}; },
+    () => { const v=pick(T7.filter(x=>x.u),1)[0]; return {q:`איך אומרים בערבית: "${v.he}"?`, opts:vOpts(v,'ar',T7), explain:`${esc(v.he)} = <span class="ar">${v.ar}</span> (${v.tr}).`}; },
+    () => { const v=pick(ofCat('פעלים'),1)[0]; return {q:'איזו מילה היא פועל?', opts:[v.ar, ...pick(T7.filter(x=>x.cat!=='פעלים' && x.u).map(x=>x.ar),3)], explain:`הפעלים בדף: <span class="ar">زَارَ</span> ביקר את, <span class="ar">أَرَادَ</span> רצה את, <span class="ar">يُرِيدُ</span> רוצה.`}; },
+    () => { const v=pick(ofCat('שמות של בנות'),1)[0]; return {q:'איזה שם הוא שם של בת?', opts:[v.ar, ...pick(ofCat('שמות של בנים').map(x=>x.ar),3)], explain:`שמות של בנות בדף: <span class="ar">وِدَاد</span> ודאד, <span class="ar">مَرْيَم</span> מרים, <span class="ar">مُور</span> מור, <span class="ar">رَبَاب</span> רבאב.`}; },
+    () => { const v=pick(ofCat('שמות תואר'),1)[0]; return {q:'איזו מילה היא שם תואר?', opts:[v.ar, ...pick(T7.filter(x=>['תפקידים','פעלים','שונות'].includes(x.cat) && x.u).map(x=>x.ar),3)], explain:`שמות התואר בדף: <span class="ar">دُرْزِيّ</span> דרוזי, <span class="ar">دُرُوز</span> דרוזים, <span class="ar">أَدِيب</span> אדיב, <span class="ar">بَدَوِيّ</span> בדואי.`}; },
+    () => { const v=pick(ofCat('תפקידים'),1)[0]; return {q:'איזו מילה היא תפקיד?', opts:[v.ar, ...pick(T7.filter(x=>['שמות תואר','פעלים'].includes(x.cat)).map(x=>x.ar),3)], explain:`התפקידים בדף: <span class="ar">مُدِير</span> מנהל, <span class="ar">وَزِير</span> שר, <span class="ar">أَمِير</span> נסיך.`}; }
   ]
 };
 /* seen: questions already asked in this round, so a round never repeats a question */
@@ -823,7 +835,7 @@ function weightedTopic(pool){
 }
 function renderQuestion(box, Q, done){
   const long = Q.opts.some(o => !isAr(o) && o.length > 12);
-  const optHtml = o => Q.dateOpts ? `<span class="${isAr(o)?'ar ':''}ltr" dir="ltr">${esc(o)}</span>` : fmt(o);
+  const optHtml = o => fmt(o);
   const tname = TOPICS.find(t=>t.id===Q.topic).name;
   box.insertAdjacentHTML('beforeend', `<span class="qtag">${tname}${Q.fromBank?' · ממחסן הטעויות':''}</span><div class="qtext">${mix(Q.q)}</div>${Q.big!==undefined?`<div class="qbig">${esc(Q.big)}</div>`:''}
     <div class="opts${long?' long':''}">${Q.opts.map((o,i)=>`<button class="opt c3d" data-i="${i}">${optHtml(o)}</button>`).join('')}</div><div class="fb"></div>`);
@@ -833,7 +845,7 @@ function renderQuestion(box, Q, done){
     if (!ok) { b.classList.add('no','shake'); }
     beep(ok); award(Q.topic, ok); bankRecord('q', Q, ok);
     const big = box.querySelector('.qbig'); if (big && isAr(String(Q.big))) big.insertAdjacentHTML('beforeend', cap(Q.big));
-    box.querySelectorAll('.opt').forEach(x => { const o = Q.opts[x.dataset.i]; if (isAr(o) && !Q.dateOpts) x.insertAdjacentHTML('beforeend', cap(o)); });
+    box.querySelectorAll('.opt').forEach(x => { const o = Q.opts[x.dataset.i]; if (isAr(o)) x.insertAdjacentHTML('beforeend', cap(o)); });
     box.querySelector('.fb').innerHTML = `<div class="explain ${ok?'ok':'no'} pop">${ok ? `<b>נכון!</b> ${Q.explain}` : wrongHtml(Q, Q.opts[b.dataset.i])}</div><button class="next c3d">המשך ←</button>`;
     box.querySelector('.next').onclick = () => done(ok);
     box.querySelector('.next').focus({preventScroll:true});
@@ -874,28 +886,22 @@ function variants(u){
   out.delete(u); return [...out];
 }
 function buildWordItem(seen, only){
-  const list = only || [...VOCAB.filter(v=>v.u), ...POSS];
+  const list = only || VOCAB.filter(v=>v.u);
   const fresh = list.filter(v => !seen || !seen.has(v.ar));
   const v = pick(fresh.length ? fresh : list, 1)[0]; if (seen) seen.add(v.ar);
-  return {kind:'word', topic: POSS.includes(v)?'t4':'t6', target:v.u, prompt:`כתבי בערבית: <b>${esc(v.he)}</b>`, sub:`נשמע: ${v.tr}`, answer:v.ar};
-}
-function buildNumItem(seen){
-  let n; for (let k=0;k<30;k++){ n = pick([rnd(90)+10, rnd(900)+100, rnd(9000)+1000, rnd(10)], 1)[0]; if (!seen || !seen.has('n'+n)) break; }
-  if (seen) seen.add('n'+n);
-  return {kind:'num', topic:'t7', target:toAr(n).split(''), prompt:`כתבי בספרות ערביות: <b>${n}</b>`, sub:'זכרי: משמאל לימין, כמו בעברית', answer:toAr(n)};
+  return {kind:'word', topic: v.poss ? 't4' : v.top, target:v.u, prompt:`כתבי בערבית: <b>${esc(v.he)}</b>`, sub:`נשמע: ${v.tr}`, answer:v.ar};
 }
 function renderBuild(box, item, done){
-  let tiles;
-  if (item.kind==='num') tiles = AD.split('');
-  else { const extra = new Set(); item.target.forEach(u => variants(u).forEach(x=>extra.add(x))); item.target.forEach(u=>extra.delete(u)); tiles = shuffle([...item.target, ...pick([...extra], Math.min(4, extra.size))]); }
+  const extra = new Set(); item.target.forEach(u => variants(u).forEach(x=>extra.add(x))); item.target.forEach(u=>extra.delete(u));
+  const tiles = shuffle([...item.target, ...pick([...extra], Math.min(4, extra.size))]);
   let picked = []; let finished = false;
   box.insertAdjacentHTML('beforeend', `<span class="qtag">${TOPICS.find(t=>t.id===item.topic).name}${item.fromBank?' · ממחסן הטעויות':''}</span><div class="qtext">${item.prompt}</div><div class="translit">${esc(item.sub)}</div>
     <div class="slot empty" aria-live="polite">לחצי על האריחים לפי הסדר</div>
-    <div class="bank">${tiles.map((t,i)=>`<button class="tile c3d" data-i="${i}"><span>${t}</span><span class="cap">${item.kind==='num'?AD.indexOf(t):heRead(t)}</span></button>`).join('')}</div>
+    <div class="bank">${tiles.map((t,i)=>`<button class="tile c3d" data-i="${i}"><span>${t}</span><span class="cap">${heRead(t)}</span></button>`).join('')}</div>
     <div class="brow"><button class="b-undo c3d">מחיקה ✕</button><button class="b-check c3d">בדיקה ✓</button></div><div class="fb"></div>`);
   const slot = box.querySelector('.slot');
-  const draw = () => { if (!picked.length){ slot.className='slot empty'; slot.textContent='לחצי על האריחים לפי הסדר'; } else { slot.className='slot'; const w = picked.map(i=>tiles[i]).join(''); slot.innerHTML = `<span class="${item.kind==='num'?'ltr':''}" dir="${item.kind==='num'?'ltr':'rtl'}">${w}</span>${cap(w)}`; } };
-  box.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (finished) return; if (item.kind!=='num') b.classList.add('used'); picked.push(+b.dataset.i); draw(); });
+  const draw = () => { if (!picked.length){ slot.className='slot empty'; slot.textContent='לחצי על האריחים לפי הסדר'; } else { slot.className='slot'; const w = picked.map(i=>tiles[i]).join(''); slot.innerHTML = `<span dir="rtl">${w}</span>${cap(w)}`; } };
+  box.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (finished) return; b.classList.add('used'); picked.push(+b.dataset.i); draw(); });
   box.querySelector('.b-undo').onclick = () => { if (finished || !picked.length) return; const i = picked.pop(); box.querySelector(`.tile[data-i="${i}"]`).classList.remove('used'); draw(); };
   box.querySelector('.b-check').onclick = () => {
     if (finished) return; if (!picked.length) { toast('קודם בני את התשובה מהאריחים'); return; }
@@ -903,19 +909,17 @@ function renderBuild(box, item, done){
     const got = picked.map(i=>tiles[i]); const ok = got.join('') === item.target.join('');
     slot.classList.add(ok?'ok':'no'); if(!ok) slot.classList.add('shake');
     beep(ok); award(item.topic, ok); bankRecord('b', item, ok);
-    box.querySelector('.fb').innerHTML = `<div class="explain ${ok?'ok':'no'} pop"><b>${ok?'נכון!':'כמעט.'}</b> ${ok?'':`<div class="right">התשובה הנכונה: <span class="ar ${item.kind==='num'?'ltr':''}" dir="${item.kind==='num'?'ltr':'rtl'}" style="font-size:1.8em">${item.answer}</span></div><div class="why">${buildWhy(item, got)}</div>`}</div><button class="next c3d">המשך ←</button>`;
+    box.querySelector('.fb').innerHTML = `<div class="explain ${ok?'ok':'no'} pop"><b>${ok?'נכון!':'כמעט.'}</b> ${ok?'':`<div class="right">התשובה הנכונה: <span class="ar" dir="rtl" style="font-size:1.8em">${item.answer}</span></div><div class="why">${buildWhy(item, got)}</div>`}</div><button class="next c3d">המשך ←</button>`;
     box.querySelector('.next').onclick = () => done(ok);
   };
 }
-let buildMode = 'word';
 function openBuild(){ showIntro('build'); }
 function startBuild(){
   const N = 6; let i = 0, score = 0; const seen = new Set();
   const step = () => {
     if (i===N){ if(score>=5) confetti(); $('#v-build').innerHTML = topBar('בונים מילה') + `<div class="panel result pop"><div class="score">${score}/${N}</div><p>${score===N?'כתבת הכל נכון!':'כל ניסיון מחזק את הכתיבה. עוד סיבוב?'}</p><button class="next c3d" id="ba">עוד סיבוב</button></div>`; $('#ba').onclick = startBuild; return; }
-    $('#v-build').innerHTML = topBar('בונים מילה', `<span class="pill">${i+1} / ${N}</span>`, 'build') + `<div class="chips"><button class="chip${buildMode==='word'?' on':''}" data-bm="word">מילים</button><button class="chip${buildMode==='num'?' on':''}" data-bm="num">מספרים</button></div><div class="panel"><div class="qbox"></div></div>`;
-    $('#v-build').querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { buildMode=b.dataset.bm; startBuild(); });
-    renderBuild($('#v-build .qbox'), buildMode==='word'?buildWordItem(seen):buildNumItem(seen), ok => { if(ok) score++; i++; step(); });
+    $('#v-build').innerHTML = topBar('בונים מילה', `<span class="pill">${i+1} / ${N}</span>`, 'build') + `<div class="panel"><div class="qbox"></div></div>`;
+    renderBuild($('#v-build .qbox'), buildWordItem(seen), ok => { if(ok) score++; i++; step(); });
   };
   step();
 }
@@ -928,7 +932,7 @@ function startExam(){
   const items = shuffle([
     ...ids.map(t=>({type:'q', topic:t})),
     ...['t1','t2','t3','t6','t7'].map(t=>({type:'q', topic:t})),
-    {type:'b', make:buildWordItem}, {type:'b', make:buildWordItem}, {type:'b', make:buildNumItem}
+    {type:'b', make:buildWordItem}, {type:'b', make:buildWordItem}, {type:'b', make:buildWordItem}
   ]);
   const res = {}; ids.forEach(t => res[t] = {ok:0, n:0}); const seen = new Set();
   let i = 0;
@@ -956,7 +960,7 @@ function endExam(res, N){
 
 /* ============ 3D letter sky + tilt ============ */
 (function sky(){
-  const el = document.getElementById('sky'); const chars = 'ا د ذ ر ز و ي أ إ ٣ ٧ ٥ وَ ء دَ يَا'.split(' ');
+  const el = document.getElementById('sky'); const chars = 'ا د ذ ر ز و ي م ب أ إ ء وَ دَ يَا بَاب'.split(' ');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (let i=0;i<18;i++){
     const s = document.createElement('span'); const z = Math.round(Math.random()*-500);
@@ -989,7 +993,7 @@ function bankRecord(kind, o, ok){
   QN++; const B = bank(), k = bankKey(kind,o), e = B[k];
   if (!ok) {
     B[k] = {kind, topic:o.topic, streak:0, at:QN, o: kind==='q'
-      ? {q:o.q, big:o.big, opts:o.opts, correct:o.correct, explain:o.explain, topic:o.topic, dateOpts:o.dateOpts||false, why:o.why||null}
+      ? {q:o.q, big:o.big, opts:o.opts, correct:o.correct, explain:o.explain, topic:o.topic, why:o.why||null}
       : {kind:o.kind, topic:o.topic, target:o.target, prompt:o.prompt, sub:o.sub, answer:o.answer}};
   } else if (e) {
     e.streak++; e.at = QN;
@@ -1034,37 +1038,35 @@ const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentCol
 const AR = s => `<span class="ar">${s}</span>`;
 const LESSONS = {
   t1: () => [
-    {f:'د ذ ر ز و ا', b:`"דוד׳ ארז": 6 האותיות האלה <b>לא מתחברות</b> לאות שבאה אחריהן.`},
+    {f:'د و ذ ا ر ز', b:`6 האותיות האלה <b>לא מתחברות</b> לאות שבאה אחריהן. אחריהן מפסיקים את רצף הכתיבה.`},
     {f:'ذ', b:`ד'אל – ד עם נקודה מעל.<br>נשמעת כמו <b>th</b> במילה the.`},
-    {f:'و', b:`ואו – נשמעת כמו <b>w</b> (ו).`},
-    {f:'ييي', b:`יא – <b>כן מתחברת</b> לאות שאחריה.<br>בסוף מילה: ${AR('ي')}. נשמעת כמו י.`}
+    {f:'و', b:`ואו – נשמעת כמו <b>w</b>.`},
+    {f:'ييي', b:`יא – <b>כן מתחברת</b> לאות שאחריה.<br>לבד: ${AR('ي')}. נשמעת כמו י.`},
+    {f:'ممم', b:`מים – <b>כן מתחברת</b> לאות שאחריה.<br>לבד: ${AR('م')}. נשמעת כמו מ.`},
+    {f:'ببب', b:`בא – <b>כן מתחברת</b> לאות שאחריה.<br>לבד: ${AR('ب')}. נשמעת כמו ב.`}
   ],
   t2: () => VOWELS.map(v => ({f:v.ar, b:`<b>${v.name}</b> = ${v.he}: ${v.read}<br><small>${v.where}</small>`})),
   t3: () => [
     {f:'أَرْز', b:`האלף <b>נשמעת</b>, אז מוסיפים לה המזה ${AR('ء')}.<br>אַרְז = ארזים`},
-    {f:'دَار', b:`אלף <b>בלי המזה לא נשמעת</b> ומאריכה את התנועה שלפניה: דַאר.`},
+    {f:'دَار', b:`אלף <b>בלי המזה לא נשמעת</b> – אלף שקטה: דַאר.`},
     {f:'أَ أُ إِ', b:`ההמזה צמודה לתנועה: אַ, אֻ, אִ.<br>עם כסרה היא <b>מתחת</b> לאלף.`}
   ],
   t4: () => [
-    {f:'دَار ← دَارِي', b:`בית ← <b>ביתי</b>.<br>"שלי" = מוסיפים ${AR('ـِي')} בסוף.`},
+    {f:'دَار ← دَارِي', b:`דירה ← <b>ביתי</b>.<br>"שלי" = מוסיפים ${AR('ـِي')} בסוף.`},
+    {f:'أَب ← أَبِي', b:`אב ← <b>אבי</b>.`},
     {f:'يَد ← يَدِي', b:`יד ← <b>ידי</b>.`},
-    {f:'ـِي', b:`זכרי: האות שלפני הסיומת מקבלת <b>כסרה</b>.`}
+    {f:'ـِي', b:`זכרי: לאות שלפני הסיומת מוסיפים <b>כסרה</b>.`}
   ],
   t5: () => [
-    {f:'يَا دَاوُد', b:`<b>הו דאוד!</b><br>${AR('يَا')} פותחת משפט שבו פונים אל מישהו.`},
+    {f:'يَا أَبِي', b:`<b>הו אבי!</b><br>${AR('يَا')} פותחת משפט שבו פונים אל מישהו.`},
+    {f:'يَا دَاوُد', b:`<b>הו דאוד!</b>`},
     {f:'يَا وَزِير', b:`<b>הו שר!</b><br>${AR('يَا')} באה תמיד לפני מי שפונים אליו.`}
   ],
-  t6: () => pick(VOCAB,4).map(v => ({f:v.ar, b:`<b>${esc(v.he)}</b><br>קוראים: ${v.tr}<br><small>${v.cat}</small>`})),
-  t7: () => [
-    {f:'٠ ١ ٢ ٣ ٤ ٥', ltr:1, b:`0–5: צִפְר, וָאחַד, תְנֵין, תְלָאתֶה, אַרְבַּעַה, חַמְסֶה`},
-    {f:'٦ ٧ ٨ ٩ ١٠', ltr:1, b:`6–10: סִתֶּה, סַבְּעַה, תְמָאנְיֶה, תִסְעַה, עַשְׂרַה`},
-    {f:'٢٥', ltr:1, b:`25 – ספרות כותבים <b>משמאל לימין</b>, כמו בעברית.`},
-    {f:'٢٠١٧/٩/١٨', ltr:1, b:`18/9/2017 – התאריך נכתב <b>בסדר הפוך</b>: היום בצד ימין.`}
-  ]
+  t6: () => pickDistinct(T6,4).map(v => ({f:v.ar, b:`<b>${esc(v.he)}</b><br>קוראים: ${v.tr}`})),
+  t7: () => pickDistinct(T7,4).map(v => ({f:v.ar, b:`<b>${esc(v.he)}</b><br>קוראים: ${v.tr}<br><small>${v.cat}</small>`}))
 };
 const qs = (t,n) => Array.from({length:n}, () => ({type:'q', topic:t}));
 const bW = (topic, list) => ({type:'b', make: seen => { const it = buildWordItem(seen, list); it.topic = topic; return it; }});
-const bN = () => ({type:'b', make: seen => buildNumItem(seen)});
 const mem = fn => ({type:'mem', pairs: fn});
 const HAMZA_WORDS = () => VOCAB.filter(v => v.u && v.u.some(u => /[أإ]/.test(u)));
 const CHALLENGE = {
@@ -1073,8 +1075,8 @@ const CHALLENGE = {
   t3: () => shuffle([...qs('t3',4), bW('t3', HAMZA_WORDS()), bW('t3', HAMZA_WORDS())]),
   t4: () => shuffle([...qs('t4',4), bW('t4', POSS), bW('t4', POSS)]),
   t5: () => qs('t5',6),
-  t6: () => [mem(()=>MEM_SETS.words.pairs().slice(0,3)), ...shuffle([...qs('t6',3), bW('t6'), bW('t6')])],
-  t7: () => [mem(()=>MEM_SETS.numbers.pairs().slice(0,3)), ...shuffle([...qs('t7',3), bN(), bN()])]
+  t6: () => [mem(()=>MEM_SETS.words.pairs().slice(0,3)), ...shuffle([...qs('t6',3), bW('t6', T6.filter(v=>v.u && !v.poss)), bW('t6', T6.filter(v=>v.u && !v.poss))])],
+  t7: () => [mem(()=>MEM_SETS.names.pairs().slice(0,3)), ...shuffle([...qs('t7',3), bW('t7', T7.filter(v=>v.u)), bW('t7', T7.filter(v=>v.u))])]
 };
 function pathHtml(){
   const rows = TOPICS.map((t,k) => {
@@ -1083,7 +1085,7 @@ function pathHtml(){
       <div class="stl"><b>${k+1}. ${t.name}</b><small>${mix(t.sub)}</small><small>${passed ? 'עברת ✓' : open ? 'לחצי כדי להתחיל' : 'נעולה'}</small></div></div>`;
   });
   const all = TOPICS.every(t => J()[t.id]);
-  rows.push(`<div class="stn r${all?'':' lk'}"><button class="node c3d final ${all?'cur':'locked'}" data-st="7" aria-label="סוף המסע: מבחן דמה">${all ? '١٠٠' : LOCK}</button><div class="stl"><b>סוף המסע: מבחן דמה</b><small>15 שאלות מכל החומר${P.examBest?` · השיא שלך: ${P.examBest}`:''}</small></div></div>`);
+  rows.push(`<div class="stn r${all?'':' lk'}"><button class="node c3d final ${all?'cur':'locked'}" data-st="7" aria-label="סוף המסע: מבחן דמה">${all ? '★' : LOCK}</button><div class="stl"><b>סוף המסע: מבחן דמה</b><small>15 שאלות מכל החומר${P.examBest?` · השיא שלך: ${P.examBest}`:''}</small></div></div>`);
   return `<div class="path" id="path"><svg class="pline" aria-hidden="true"></svg>${rows.join('')}</div>`;
 }
 function drawPath(){
@@ -1153,16 +1155,15 @@ function endChallenge(k, score, n){
 
 /* ============ 4-day plan ============ */
 const PLAN = [
-  {d:[2026,10,13], name:'שישי', date:'13.11', st:[0,1], txt:'תחנות 1–2: אותיות וניקוד'},
-  {d:[2026,10,14], name:'שבת', date:'14.11', st:[2,3], txt:'תחנות 3–4: המזה ו"שלי"'},
-  {d:[2026,10,15], name:'ראשון', date:'15.11', st:[4,5,6], txt:'תחנות 5–7: יא, מילים, ספרות'},
-  {d:[2026,10,16], name:'שני', date:'16.11', st:[], txt:'לרוקן את מחסן הטעויות + מבחן דמה (מעל 85)'}
+  {d:[2026,11,18], name:'שישי', date:'18.12', st:[0,1,2], txt:'תחנות 1–3: אותיות, ניקוד ואלף המזה'},
+  {d:[2026,11,19], name:'שבת', date:'19.12', st:[3,4,5], txt:'תחנות 4–6: "שלי", יא ומילים'},
+  {d:[2026,11,20], name:'ראשון', date:'20.12', st:[6], exam:1, txt:'תחנה 7 + לרוקן את מחסן הטעויות + מבחן דמה (מעל 85)'}
 ];
 function planHtml(){
   const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return `<div class="plan">${PLAN.map(p => {
     const isToday = new Date(...p.d).getTime() === t0;
-    const done = p.st.length ? p.st.every(k => J()[TOPICS[k].id]) : (P.examBest >= 85 && !bankList().length);
+    const done = p.st.every(k => J()[TOPICS[k].id]) && (!p.exam || (P.examBest >= 85 && !bankList().length));
     return `<div class="day${isToday?' today':''}${done?' done':''}"><div class="dd">${p.name}<small>${p.date}</small></div><div class="dt2">${p.txt}${isToday?'<span class="tag-today">היום</span>':''}</div><div class="chk" aria-label="${done?'בוצע':'עוד לא'}">${done?'✓':''}</div></div>`;
   }).join('')}</div>`;
 }
