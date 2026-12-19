@@ -621,7 +621,7 @@ const HOWTO = {
     'לחצי "המשך" כדי לעבור לשאלה הבאה.'],
     learn:'אפשר לבחור נושא אחד בכפתורים שלמעלה, או "כל החומר". החידון שואל יותר על נושאים שעוד לא תרגלת.'},
   build:{title:'בונים מילה', ic:'يَد', icCap:'יד', steps:[
-    'למעלה כתובה מילה בעברית, ואיך היא נשמעת בערבית.',
+    'למעלה כתובה מילה בעברית. צריך לזכור לבד איך היא נכתבת ונשמעת בערבית.',
     'לחצי על האריחים לפי הסדר כדי לבנות את המילה בערבית. מתחת לכל אריח כתוב איך קוראים אותו.',
     'זהירות: יש אריחים מטעים, עם ניקוד אחר או בלי המזה! טעית? לחצי "מחיקה".',
     'כשהמילה מוכנה, לחצי "בדיקה".'],
@@ -889,13 +889,13 @@ function buildWordItem(seen, only){
   const list = only || VOCAB.filter(v=>v.u);
   const fresh = list.filter(v => !seen || !seen.has(v.ar));
   const v = pick(fresh.length ? fresh : list, 1)[0]; if (seen) seen.add(v.ar);
-  return {kind:'word', topic: v.poss ? 't4' : v.top, target:v.u, prompt:`כתבי בערבית: <b>${esc(v.he)}</b>`, sub:`נשמע: ${v.tr}`, answer:v.ar};
+  return {kind:'word', topic: v.poss ? 't4' : v.top, target:v.u, prompt:`כתבי בערבית: <b>${esc(v.he)}</b>`, sub:'', answer:v.ar};
 }
 function renderBuild(box, item, done){
   const extra = new Set(); item.target.forEach(u => variants(u).forEach(x=>extra.add(x))); item.target.forEach(u=>extra.delete(u));
   const tiles = shuffle([...item.target, ...pick([...extra], Math.min(4, extra.size))]);
   let picked = []; let finished = false;
-  box.insertAdjacentHTML('beforeend', `<span class="qtag">${TOPICS.find(t=>t.id===item.topic).name}${item.fromBank?' · ממחסן הטעויות':''}</span><div class="qtext">${item.prompt}</div><div class="translit">${esc(item.sub)}</div>
+  box.insertAdjacentHTML('beforeend', `<span class="qtag">${TOPICS.find(t=>t.id===item.topic).name}${item.fromBank?' · ממחסן הטעויות':''}</span><div class="qtext">${item.prompt}</div>${item.sub?`<div class="translit">${esc(item.sub)}</div>`:''}
     <div class="slot empty" aria-live="polite">לחצי על האריחים לפי הסדר</div>
     <div class="bank">${tiles.map((t,i)=>`<button class="tile c3d" data-i="${i}"><span>${t}</span><span class="cap">${heRead(t)}</span></button>`).join('')}</div>
     <div class="brow"><button class="b-undo c3d">מחיקה ✕</button><button class="b-check c3d">בדיקה ✓</button></div><div class="fb"></div>`);
@@ -994,7 +994,7 @@ function bankRecord(kind, o, ok){
   if (!ok) {
     B[k] = {kind, topic:o.topic, streak:0, at:QN, o: kind==='q'
       ? {q:o.q, big:o.big, opts:o.opts, correct:o.correct, explain:o.explain, topic:o.topic, why:o.why||null}
-      : {kind:o.kind, topic:o.topic, target:o.target, prompt:o.prompt, sub:o.sub, answer:o.answer}};
+      : {kind:o.kind, topic:o.topic, target:o.target, prompt:o.prompt, sub:'', answer:o.answer}};
   } else if (e) {
     e.streak++; e.at = QN;
     if (e.streak >= 3) { delete B[k]; setTimeout(()=>toast('יצא ממחסן הטעויות! 3 פעמים נכון ברצף'), 500); }
